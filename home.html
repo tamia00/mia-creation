@@ -282,6 +282,15 @@
     .filter-btn { padding: 8px 13px; border: 1px solid var(--line); border-radius: 20px; background: transparent; color: #716d65; cursor: pointer; font-size: 11px; }
     .filter-btn:hover, .filter-btn.active { border-color: var(--ink); background: var(--ink); color: white; }
     .look-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .explore-masonry { display: block; columns: 3; column-gap: 18px; }
+    .explore-masonry .look-card { display: inline-block; width: 100%; margin: 0 0 18px; break-inside: avoid; border-radius: 12px; }
+    .explore-masonry .look-image { height: auto; }
+    .explore-masonry .look-card:nth-child(6n + 1) .look-image { aspect-ratio: 4 / 5; }
+    .explore-masonry .look-card:nth-child(6n + 2) .look-image { aspect-ratio: 3 / 4; }
+    .explore-masonry .look-card:nth-child(6n + 3) .look-image { aspect-ratio: 1 / 1; }
+    .explore-masonry .look-card:nth-child(6n + 4) .look-image { aspect-ratio: 4 / 5; }
+    .explore-masonry .look-card:nth-child(6n + 5) .look-image { aspect-ratio: 3 / 4; }
+    .explore-masonry .look-card:nth-child(6n) .look-image { aspect-ratio: 5 / 4; }
     .look-card { overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
     .look-image { position: relative; height: 245px; overflow: hidden; background: #ddd5cb; }
     .look-image img { width: 100%; height: 100%; object-fit: cover; transition: transform .45s; }
@@ -349,6 +358,7 @@
       .sidebar { width: 205px; padding-right: 15px; padding-left: 15px; }
       main { width: calc(100% - 205px); margin-left: 205px; }
       .look-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .explore-masonry { columns: 2; }
       .collection-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .saved-section .look-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
@@ -487,7 +497,7 @@
             <button class="filter-btn" type="button" data-filter="Slow living">Slow living</button>
             <button class="filter-btn" type="button" data-filter="Details">The details</button>
           </div>
-          <div class="look-grid" id="explore-grid">
+          <div class="look-grid explore-masonry" id="explore-grid">
             <article class="look-card" data-id="soft-structure" data-category="Everyday">
               <div class="look-image"><img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&amp;fit=crop&amp;w=800&amp;q=85" alt="Relaxed tailoring in warm neutral tones" loading="lazy"><span class="look-tag">EVERYDAY</span><button class="save-btn" type="button" aria-label="Save Soft structure to My edits" aria-pressed="false">♡</button></div>
               <div class="look-info"><h3>Soft structure</h3><p>Relaxed tailoring, warmer tones</p></div>
