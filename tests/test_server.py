@@ -34,6 +34,13 @@ class MyVibETestCase(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"Pink daydream", response.data)
 
+    def test_ai_page_shows_technology_photos_without_robots(self):
+        response = self.client.get("/ai")
+        self.assertIn(b"photo-1677442136019-21780ecad995", response.data)
+        self.assertIn(b"photo-1518770660439-4636190af475", response.data)
+        self.assertIn(b"photo-1535223289827-42f1e9919769", response.data)
+        self.assertNotIn(b"photo-1485827404703-89b55fcc595e", response.data)
+
     def test_favorite_can_be_saved_and_removed(self):
         response = self.client.post(
             "/favorites/toggle",
