@@ -1,51 +1,155 @@
-"""A tiny, local-only web server for the Mia lookbook."""
+"""Flask app for MyVibE, a simple fashion and room inspiration website."""
 
 import json
-from http.server import HTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
-from urllib.parse import unquote, urlparse
+
+from flask import Flask, jsonify, redirect, render_template, request, url_for
 
 
 APP_FOLDER = Path(__file__).parent
 DATA_FILE = APP_FOLDER / "mia_data.json"
-STYLE_OPTIONS = {
-    "Quiet classics",
-    "Romantic",
-    "Streetwear",
-    "Vintage finds",
-    "Artful layers",
-    "A little bit of everything",
-}
-LOOK_IDS = {
-    "soft-structure",
-    "after-hours",
-    "sunny-side",
-    "color-story",
-    "weekend-uniform",
-    "little-rituals",
-}
-THEMES = {"editorial", "botanical", "ink", "citrus"}
+
+app = Flask(__name__)
+
+# Each inspiration is a small dictionary so it is easy to add more ideas.
+INSPIRATIONS = [
+    {
+        "id": "everyday-denim",
+        "title": "The everyday edit",
+        "category": "Casual outfits",
+        "kind": "outfit",
+        "description": "Relaxed denim, a soft knit, and your favorite little details.",
+        "image": "photo-1529139574466-a303027c1d8b",
+        "alt": "Woman wearing a relaxed, layered street-style outfit",
+        "color": "pink",
+    },
+    {
+        "id": "soft-romance",
+        "title": "Soft romance",
+        "category": "Dressy outfits",
+        "kind": "outfit",
+        "description": "A floaty dress and delicate accessories for a special day.",
+        "image": "photo-1490481651871-ab68de25d43d",
+        "alt": "Carefully styled feminine outfit in soft neutral colors",
+        "color": "lavender",
+    },
+    {
+        "id": "weekend-cool",
+        "title": "Weekend, but make it cute",
+        "category": "Everyday style",
+        "kind": "outfit",
+        "description": "An easy outfit formula that feels comfy and put together.",
+        "image": "photo-1483985988355-763728e1935b",
+        "alt": "Friends browsing clothes together",
+        "color": "cream",
+    },
+    {
+        "id": "city-girl",
+        "title": "A little city energy",
+        "category": "Trendy outfits",
+        "kind": "outfit",
+        "description": "A confident layer-and-accessory moment made for going out.",
+        "image": "photo-1539109136881-3be0616acf4b",
+        "alt": "Fashion model in a polished city outfit",
+        "color": "plum",
+    },
+    {
+        "id": "colorful-layers",
+        "title": "Colorful layers",
+        "category": "Everyday style",
+        "kind": "outfit",
+        "description": "Mix your favorite colors with simple pieces you already own.",
+        "image": "photo-1525507119028-ed4c629a60a3",
+        "alt": "Colorful clothes arranged together",
+        "color": "pink",
+    },
+    {
+        "id": "closet-classics",
+        "title": "Closet classics",
+        "category": "Casual outfits",
+        "kind": "outfit",
+        "description": "A timeless little lineup for mornings when you need inspiration.",
+        "image": "photo-1490481651871-ab68de25d43d",
+        "alt": "Outfit pieces styled together",
+        "color": "cream",
+    },
+    {
+        "id": "pink-daydream",
+        "title": "Pink daydream",
+        "category": "Pink bedroom ideas",
+        "kind": "decor",
+        "description": "Blush bedding, soft light, and little details that feel like you.",
+        "image": "photo-1616486338812-3dadae4b4ace",
+        "alt": "Soft and inviting bedroom with warm pink details",
+        "color": "pink",
+    },
+    {
+        "id": "calm-corner",
+        "title": "Your calm corner",
+        "category": "Minimalist rooms",
+        "kind": "decor",
+        "description": "Clean lines and warm neutrals make room to breathe.",
+        "image": "photo-1616486029423-aaa4789e8c9a",
+        "alt": "Minimal, light-filled bedroom with neutral decor",
+        "color": "cream",
+    },
+    {
+        "id": "cozy-evening",
+        "title": "Cozy evening in",
+        "category": "Cozy bedroom ideas",
+        "kind": "decor",
+        "description": "Layered blankets, warm lamps, and a spot to curl up.",
+        "image": "photo-1618221195710-dd6b41faaea6",
+        "alt": "Cozy bedroom with layered fabrics and warm lighting",
+        "color": "lavender",
+    },
+    {
+        "id": "modern-retreat",
+        "title": "Modern little retreat",
+        "category": "Modern room designs",
+        "kind": "decor",
+        "description": "A fresh, simple room with a few pieces that make it personal.",
+        "image": "photo-1616486232086-81d16a1f2e6a",
+        "alt": "Modern bedroom with a clean, airy design",
+        "color": "plum",
+    },
+    {
+        "id": "lavender-layers",
+        "title": "Lavender layers",
+        "category": "Pink bedroom ideas",
+        "kind": "decor",
+        "description": "Add a pretty color moment with pillows, art, or a cozy throw.",
+        "image": "photo-1615874694520-474822394e73",
+        "alt": "Bedroom with soft layered bedding and colorful accents",
+        "color": "lavender",
+    },
+    {
+        "id": "sunny-space",
+        "title": "A sunny little space",
+        "category": "Cozy bedroom ideas",
+        "kind": "decor",
+        "description": "Bring a bit of nature and sunshine into your favorite room.",
+        "image": "photo-1616486029423-aaa4789e8c9a",
+        "alt": "Bright room with natural details and soft decor",
+        "color": "cream",
+    },
+]
 
 
 def load_data():
-    """Load saved app data, or start with an empty lookbook."""
-    if not DATA_FILE.exists():
-        return {
-            "profile": None,
-            "saved": [],
-            "boards": [],
-            "messages": [],
-            "theme": "editorial",
-        }
+    """Load saved favorites while keeping the existing project data intact."""
+    if DATA_FILE.exists():
+        with DATA_FILE.open(encoding="utf-8") as file:
+            saved_data = json.load(file)
+    else:
+        saved_data = {}
 
-    with DATA_FILE.open(encoding="utf-8") as file:
-        saved_data = json.load(file)
-    saved_data.setdefault("theme", "editorial")
+    saved_data.setdefault("saved", [])
     return saved_data
 
 
 def save_data():
-    """Write the current app data as readable JSON."""
+    """Store favorites in the project's existing JSON data file."""
     with DATA_FILE.open("w", encoding="utf-8") as file:
         json.dump(data, file, indent=2)
 
@@ -53,128 +157,164 @@ def save_data():
 data = load_data()
 
 
-class MiaHandler(SimpleHTTPRequestHandler):
-    """Serve the page and a few small JSON API routes."""
+def render_gallery(title, description, kind=None, category=None, query=None):
+    """Filter inspiration ideas and render a category or search page."""
+    ideas = INSPIRATIONS
+    if kind:
+        ideas = [idea for idea in ideas if idea["kind"] == kind]
+    if category:
+        ideas = [idea for idea in ideas if idea["category"] == category]
+    if query:
+        search_words = query.casefold().split()
+        ideas = [
+            idea
+            for idea in ideas
+            if all(
+                word in " ".join(
+                    [idea["title"], idea["category"], idea["description"]]
+                ).casefold()
+                for word in search_words
+            )
+        ]
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, directory=str(APP_FOLDER), **kwargs)
+    return render_template(
+        "gallery.html",
+        title=title,
+        description=description,
+        ideas=ideas,
+        saved_ids=data["saved"],
+        category=category,
+        query=query,
+    )
 
-    def do_GET(self):
-        """Return saved app data, or serve a page from this folder."""
-        path = urlparse(self.path).path
-        if path == "/api/state":
-            self.send_json(200, data)
-        elif Path(unquote(path)).name == DATA_FILE.name:
-            self.send_json(404, {"error": "That file is private app data."})
-        elif path.startswith("/api/"):
-            self.send_json(404, {"error": "That API route does not exist."})
-        else:
-            if path == "/":
-                self.path = "/home.html"
-            super().do_GET()
 
-    def do_POST(self):
-        """Read a JSON request and update one part of the lookbook."""
-        path = urlparse(self.path).path
-        if not path.startswith("/api/"):
-            self.send_json(404, {"error": "That API route does not exist."})
-            return
+@app.route("/")
+def home():
+    """Show featured ideas and a search box."""
+    featured = [
+        idea
+        for idea in INSPIRATIONS
+        if idea["id"] in {"everyday-denim", "pink-daydream", "cozy-evening"}
+    ]
+    return render_template(
+        "home.html", featured=featured, saved_ids=data["saved"]
+    )
 
-        try:
-            content_length = int(self.headers.get("Content-Length", "0"))
-        except ValueError:
-            self.send_json(400, {"error": "The request size was invalid."})
-            return
 
-        if content_length > 10_000:
-            self.send_json(413, {"error": "That request is too large."})
-            return
+@app.route("/outfits")
+def outfits():
+    """Show outfit inspiration and outfit category filters."""
+    return render_gallery(
+        "Outfit inspiration",
+        "A little outfit inspo for whatever kind of day you’re having.",
+        kind="outfit",
+        category=request.args.get("category"),
+    )
 
-        try:
-            request_data = json.loads(self.rfile.read(content_length))
-        except (json.JSONDecodeError, UnicodeDecodeError):
-            self.send_json(400, {"error": "Send the request as JSON."})
-            return
 
-        if not isinstance(request_data, dict):
-            self.send_json(400, {"error": "The JSON body must be an object."})
-            return
+@app.route("/decor")
+def decor():
+    """Show bedroom and room inspiration."""
+    return render_gallery(
+        "Room decor",
+        "Dream up a room that feels like your own happy place.",
+        kind="decor",
+        category=request.args.get("category"),
+    )
 
-        error = self.update_data(path, request_data)
-        if error:
-            self.send_json(400, {"error": error})
-            return
 
-        try:
-            save_data()
-        except OSError:
-            self.send_json(500, {"error": "Could not save changes to mia_data.json."})
-            return
+@app.route("/search")
+def search():
+    """Search the titles, categories, and descriptions of all ideas."""
+    query = request.args.get("q", "").strip()
+    return render_gallery(
+        f"Search: {query}" if query else "Find your inspiration",
+        "Here are the ideas that match your search." if query else "Type a word to get started.",
+        query=query or None,
+    )
 
-        self.send_json(200, data)
 
-    def update_data(self, path, request_data):
-        """Validate one action, then update the in-memory app data."""
-        if path == "/api/profile":
-            name = request_data.get("name")
-            styles = request_data.get("styles", [])
-            note = request_data.get("note", "")
+@app.route("/favorites")
+def favorites():
+    """Show the ideas the user has saved with the heart button."""
+    saved_ideas = [
+        idea for idea in INSPIRATIONS if idea["id"] in data["saved"]
+    ]
+    return render_template(
+        "favorites.html", ideas=saved_ideas, saved_ids=data["saved"]
+    )
 
-            if not isinstance(name, str) or not name.strip() or len(name) > 80:
-                return "Add a name of 1 to 80 characters."
-            if not isinstance(styles, list) or any(
-                not isinstance(style, str) or style not in STYLE_OPTIONS
-                for style in styles
-            ):
-                return "Choose styles from the options on the page."
-            if not isinstance(note, str) or len(note) > 300:
-                return "Keep your style note under 300 characters."
 
-            data["profile"] = {
-                "name": name.strip(),
-                "styles": styles,
-                "note": note.strip(),
-            }
-        elif path == "/api/theme":
-            theme = request_data.get("theme")
-            if not isinstance(theme, str) or theme not in THEMES:
-                return "Choose one of the available themes."
-            data["theme"] = theme
-        elif path == "/api/saved/toggle":
-            look_id = request_data.get("id")
-            if not isinstance(look_id, str) or look_id not in LOOK_IDS:
-                return "That look is not in the inspiration edit."
-            if look_id in data["saved"]:
-                data["saved"].remove(look_id)
-            else:
-                data["saved"].append(look_id)
-        elif path == "/api/boards":
-            name = request_data.get("name")
-            if not isinstance(name, str) or not name.strip() or len(name) > 60:
-                return "Give your collection a name of 1 to 60 characters."
-            data["boards"].append(name.strip())
-        elif path == "/api/messages":
-            message = request_data.get("text")
-            if not isinstance(message, str) or not message.strip() or len(message) > 1000:
-                return "Write a message of 1 to 1000 characters."
-            data["messages"].append(message.strip())
-        else:
-            return "That API route does not exist."
+@app.post("/favorites/toggle")
+def toggle_favorite():
+    """Add or remove an idea from the favorites stored in mia_data.json."""
+    idea_id = request.form.get("idea_id", "")
+    known_ids = {idea["id"] for idea in INSPIRATIONS}
+    if idea_id not in known_ids:
+        return "That inspiration could not be found.", 404
 
-        return None
+    if idea_id in data["saved"]:
+        data["saved"].remove(idea_id)
+    else:
+        data["saved"].append(idea_id)
+    save_data()
 
-    def send_json(self, status, payload):
-        """Send a JSON response that the page can read with fetch()."""
-        response = json.dumps(payload).encode("utf-8")
-        self.send_response(status)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(response)))
-        self.end_headers()
-        self.wfile.write(response)
+    next_page = request.form.get("next", "")
+    if not next_page.startswith("/") or next_page.startswith("//"):
+        next_page = url_for("favorites")
+    return redirect(next_page)
+
+
+@app.route("/ai")
+def ai():
+    """Show the simple Python-powered MyVibE AI chat."""
+    return render_template("ai.html")
+
+
+def get_ai_response(message):
+    """Choose a friendly preset reply based on the user's message."""
+    question = message.casefold()
+    if any(word in question for word in ("wear", "outfit", "clothes", "style")):
+        return (
+            "Try starting with one piece you love, then keep the rest easy. "
+            "A comfy top, your favorite jeans, and one fun accessory can make "
+            "a cute outfit that still feels like you. ✨"
+        )
+    if any(word in question for word in ("bedroom", "room", "decor", "pink")):
+        return (
+            "For a dreamy bedroom, try blush or lavender accents with creamy "
+            "bedding, warm lights, and a few favorite photos. You can make a "
+            "big difference with pillows or a cozy throw! 🩷"
+        )
+    if any(word in question for word in ("color", "match", "together")):
+        return (
+            "Blush pink and cream feel soft and sweet; lavender and plum feel "
+            "a little dreamy; and pink with denim blue is a fun everyday combo. "
+            "Pick one main color and add one or two accents. 🎨"
+        )
+    if any(word in question for word in ("personal", "find", "my vibe", "my style")):
+        return (
+            "Save the outfits and rooms you keep coming back to. Look for "
+            "little patterns—favorite colors, comfy shapes, or special details. "
+            "Your style is whatever makes you feel most like yourself! 💖"
+        )
+    return (
+        "Let’s find your vibe! Tell me if you want outfit ideas, a bedroom "
+        "refresh, color combinations, or help discovering your personal style. ✨"
+    )
+
+
+@app.post("/api/chat")
+def chat():
+    """Reply to a chat message with a free, preset Python response."""
+    request_data = request.get_json(silent=True) or {}
+    message = request_data.get("message", "")
+    if not isinstance(message, str) or not message.strip():
+        return jsonify(error="Type a message first and I’ll help you brainstorm!"), 400
+    if len(message) > 500:
+        return jsonify(error="Please keep your message under 500 characters."), 400
+    return jsonify(reply=get_ai_response(message))
 
 
 if __name__ == "__main__":
-    address = ("127.0.0.1", 8000)
-    print(f"Mia is ready at http://{address[0]}:{address[1]}")
-    print("Press Ctrl+C to stop the server.")
-    HTTPServer(address, MiaHandler).serve_forever()
+    app.run(host="0.0.0.0", port=5000, debug=True)
