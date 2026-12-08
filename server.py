@@ -109,7 +109,7 @@ INSPIRATIONS = [
         "category": "Modern room designs",
         "kind": "decor",
         "description": "A fresh, simple room with a few pieces that make it personal.",
-        "image": "photo-1616486232086-81d16a1f2e6a",
+        "image": "photo-1600210492486-724fe5c67fb0",
         "alt": "Modern bedroom with a clean, airy design",
         "color": "plum",
     },
