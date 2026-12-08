@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}MyVibE AI | A little inspiration, anytime{% endblock %}
+{% block head %}
+  <script src="{{ url_for('static', filename='chat.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+  <section class="page-intro">
+    <p class="eyebrow"><span aria-hidden="true">✧</span> Your friendly idea helper</p>
+    <h1>Meet MyVibE AI</h1>
+    <p>Need a little inspo? Ask away. This simple school-project helper has ideas for outfits, colors, and cozy rooms.</p>
+  </section>
+
+  <section class="chat-card" aria-label="Chat with MyVibE AI">
+    <div class="chat-heading">
+      <span class="chat-avatar" aria-hidden="true">✿</span>
+      <div><h2>MyVibE AI</h2><p><span class="online-dot"></span> Here with a little inspiration</p></div>
+      <span class="chat-sparkle" aria-hidden="true">✧</span>
+    </div>
+    <div class="chat-messages" id="chat-messages" aria-live="polite">
+      <div class="chat-message assistant-message">
+        <span class="message-avatar" aria-hidden="true">✿</span>
+        <p>Hi, lovely! What are we dreaming up today? Ask me about outfits, room ideas, color combos, or finding your personal style. ✨</p>
+      </div>
+    </div>
+    <div class="suggestion-row" aria-label="Try asking">
+      <button type="button" class="suggestion-chip" data-prompt="What should I wear today?">What should I wear?</button>
+      <button type="button" class="suggestion-chip" data-prompt="Give me pink bedroom ideas">Pink bedroom ideas</button>
+      <button type="button" class="suggestion-chip" data-prompt="What colors go together?">Color combinations</button>
+    </div>
+    <form class="chat-form" id="chat-form">
+      <label class="sr-only" for="chat-input">Your message for MyVibE AI</label>
+      <input id="chat-input" name="message" maxlength="500" placeholder="Ask me anything about your vibe..." autocomplete="off" required>
+      <button class="button button-plum" type="submit">Send <span aria-hidden="true">↗</span></button>
+    </form>
+    <p class="chat-footnote">A friendly preset-response demo made for Tamia’s PLTW project. ♡</p>
+  </section>
+{% endblock %}

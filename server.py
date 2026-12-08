@@ -308,6 +308,8 @@ def get_ai_response(message):
 def chat():
     """Reply to a chat message with a free, preset Python response."""
     request_data = request.get_json(silent=True) or {}
+    if not isinstance(request_data, dict):
+        return jsonify(error="Send your message as a JSON object."), 400
     message = request_data.get("message", "")
     if not isinstance(message, str) or not message.strip():
         return jsonify(error="Type a message first and I’ll help you brainstorm!"), 400
@@ -317,4 +319,4 @@ def chat():
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    app.run(host="0.0.0.0", port=5000)

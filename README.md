@@ -1,43 +1,41 @@
-# Mia lookbook
+# MyVibE by Tamia M.
 
-A small, local web app for practicing Python, HTML, and JavaScript. It uses
-only Python's standard library — no packages to install.
+MyVibE is a beginner-friendly Flask website for discovering outfit and bedroom
+inspiration. Save ideas with the heart buttons, browse categories, search the
+inspiration cards, and chat with a simple Python-powered assistant.
 
-Use the page-header menu to switch between Warm editorial, Botanical greens,
-Ink & paper, and Citrus pop. The selected palette is saved by the Python server.
+## Run it in GitHub Codespaces
 
-## Run it
+1. Open a terminal in this project folder.
+2. Install the project dependency:
 
-In a terminal opened in this folder:
+   ```bash
+   python -m pip install -r requirements.txt
+   ```
 
-```bash
-python3 server.py
-```
+3. Start the website:
 
-Then visit [http://localhost:8000](http://localhost:8000). Stop the server with
-`Ctrl+C`. Your profile, saved looks, collections, and messages are stored in
-`mia_data.json` and stay there when the server stops.
+   ```bash
+   python server.py
+   ```
 
-## Where to look
+4. In Codespaces, open the **Ports** tab and click the link for port **5000**.
+   You can also use the forwarded link Codespaces shows in the terminal.
+5. Press **Ctrl+C** in the terminal to stop the website.
 
-- `server.py` is the Python side. `MiaHandler` serves the page, handles HTTP
-  requests, checks user input, and updates the saved data.
-- `home.html` is the page. Its JavaScript uses `fetch()` to ask Python for data
-  and to send changes.
-- `mia_data.json` is created the first time you save something. It is local app
-  data, not source code.
+## What's in the project?
 
-## Python routes to explore
+- `server.py` contains the Flask pages, inspiration ideas, favorites, and
+  preset-response assistant.
+- `templates/` contains the HTML pages and the reusable inspiration card.
+- `static/style.css` contains the pink and lavender responsive design.
+- `static/chat.js` sends messages to the assistant.
+- `mia_data.json` stores saved favorites locally. No account or database is
+  needed.
 
-| Method | Route | What it does |
-| --- | --- | --- |
-| `GET` | `/api/state` | Send the saved profile, looks, collections, and messages as JSON |
-| `POST` | `/api/profile` | Save the style profile |
-| `POST` | `/api/theme` | Save the selected color theme |
-| `POST` | `/api/saved/toggle` | Save or unsave a look |
-| `POST` | `/api/boards` | Create a collection |
-| `POST` | `/api/messages` | Add a message |
+The assistant uses simple Python keyword matching rather than a paid AI
+service. Inspiration photos load from Unsplash, so an internet connection is
+needed for the photos and optional Google Fonts.
 
-Try reading `do_GET`, then `do_POST`, then `update_data` in `server.py` to see
-how a browser request becomes a Python function call. This is a learning
-prototype; the built-in server is intended for local use, not public hosting.
+This is a school-project learning app. Flask's built-in development server is
+for development, not for hosting a public production website.

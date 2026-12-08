@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Your Favorites | MyVibE{% endblock %}
+{% block content %}
+  <section class="page-intro">
+    <p class="eyebrow"><span aria-hidden="true">♡</span> Your little collection</p>
+    <h1>Your favorites</h1>
+    <p>All the outfits and room ideas you’ve saved in one happy place.</p>
+  </section>
+  {% if ideas %}
+    <section class="card-grid gallery-grid" aria-label="Saved inspiration">
+      {% for idea in ideas %}
+        {% include "_card.html" %}
+      {% endfor %}
+    </section>
+  {% else %}
+    <section class="empty-state">
+      <span aria-hidden="true">♡</span>
+      <h2>Your favorites are waiting</h2>
+      <p>Tap the little heart on anything you love and it’ll show up here.</p>
+      <div class="hero-actions">
+        <a class="button button-plum" href="{{ url_for('outfits') }}">Find outfit ideas</a>
+        <a class="button button-outline" href="{{ url_for('decor') }}">Explore room decor</a>
+      </div>
+    </section>
+  {% endif %}
+{% endblock %}

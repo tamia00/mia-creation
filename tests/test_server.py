@@ -1,0 +1,69 @@
+"""Focused tests for the MyVibE pages, favorites, and chat assistant."""
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+import server
+
+
+class MyVibETestCase(unittest.TestCase):
+    def setUp(self):
+        self.original_data = server.data.copy()
+        self.original_data_file = server.DATA_FILE
+        self.temp_folder = tempfile.TemporaryDirectory()
+        server.DATA_FILE = Path(self.temp_folder.name) / "mia_data.json"
+        server.data.clear()
+        server.data.update({"saved": []})
+        self.client = server.app.test_client()
+
+    def tearDown(self):
+        server.data.clear()
+        server.data.update(self.original_data)
+        server.DATA_FILE = self.original_data_file
+        self.temp_folder.cleanup()
+
+    def test_main_pages_and_search_load(self):
+        for path in ("/", "/outfits", "/decor", "/favorites", "/ai"):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 200)
+
+        response = self.client.get("/search?q=pink+bedroom")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"Pink daydream", response.data)
+
+    def test_favorite_can_be_saved_and_removed(self):
+        response = self.client.post(
+            "/favorites/toggle",
+            data={"idea_id": "everyday-denim", "next": "/favorites"},
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(server.data["saved"], ["everyday-denim"])
+
+        with server.DATA_FILE.open(encoding="utf-8") as file:
+            self.assertEqual(json.load(file)["saved"], ["everyday-denim"])
+
+        self.client.post(
+            "/favorites/toggle",
+            data={"idea_id": "everyday-denim", "next": "/favorites"},
+        )
+        self.assertEqual(server.data["saved"], [])
+
+    def test_chat_responds_to_topics_and_rejects_empty_messages(self):
+        response = self.client.post(
+            "/api/chat", json={"message": "Give me pink bedroom ideas"}
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("bedroom", response.json["reply"])
+
+        response = self.client.post("/api/chat", json={"message": " "})
+        self.assertEqual(response.status_code, 400)
+
+        response = self.client.post("/api/chat", json=["not", "an", "object"])
+        self.assertEqual(response.status_code, 400)
+
+
+if __name__ == "__main__":
+    unittest.main()

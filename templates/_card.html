@@ -1,0 +1,28 @@
+<article class="idea-card">
+  <a class="idea-image-wrap" href="{{ url_for('outfits') if idea.kind == 'outfit' else url_for('decor') }}">
+    <img
+      class="idea-image"
+      src="https://images.unsplash.com/{{ idea.image }}?auto=format&fit=crop&w=900&q=85"
+      alt="{{ idea.alt }}"
+      loading="lazy"
+    >
+    <span class="image-sparkle" aria-hidden="true">✦</span>
+  </a>
+  <div class="idea-details">
+    <div>
+      <p class="idea-category">{{ idea.category }}</p>
+      <h3>{{ idea.title }}</h3>
+      <p class="idea-description">{{ idea.description }}</p>
+    </div>
+    <form action="{{ url_for('toggle_favorite') }}" method="post">
+      <input type="hidden" name="idea_id" value="{{ idea.id }}">
+      <input type="hidden" name="next" value="{{ request.full_path }}">
+      <button
+        class="heart-button {{ 'is-saved' if idea.id in saved_ids else '' }}"
+        type="submit"
+        aria-label="{{ 'Remove ' if idea.id in saved_ids else 'Save ' }}{{ idea.title }} {{ 'from' if idea.id in saved_ids else 'to' }} favorites"
+        title="{{ 'Remove from' if idea.id in saved_ids else 'Save to' }} favorites"
+      >{{ '♥' if idea.id in saved_ids else '♡' }}</button>
+    </form>
+  </div>
+</article>

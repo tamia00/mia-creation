@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}MyVibE by Tamia M. | Find your vibe{% endblock %}
+{% block content %}
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow"><span aria-hidden="true">✦</span> A little inspiration, just for you</p>
+      <h1>Your vibe.<br>Your style. <em>Your space.</em></h1>
+      <p class="hero-description">Welcome to MyVibE, your happy place for outfit ideas, dreamy rooms, and all the little things that make a space feel like you.</p>
+      <div class="hero-actions">
+        <a class="button button-plum" href="{{ url_for('outfits') }}">Explore outfits <span aria-hidden="true">→</span></a>
+        <a class="button button-outline" href="{{ url_for('decor') }}">Dream up your room</a>
+      </div>
+      <p class="hero-note"><span aria-hidden="true">♡</span> Made with love by Tamia M.</p>
+    </div>
+    <div class="hero-art">
+      <div class="hero-photo">
+        <img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1100&q=90" alt="Soft, sunny bedroom with a calm and welcoming style">
+      </div>
+      <span class="hero-sticker sticker-top" aria-hidden="true">your<br>happy place <span>♡</span></span>
+      <span class="hero-sticker sticker-bottom" aria-hidden="true">little things<br>you love ✨</span>
+      <span class="hero-doodle" aria-hidden="true">✧</span>
+    </div>
+  </section>
+
+  <section class="search-panel" aria-label="Search inspiration">
+    <div>
+      <p class="eyebrow">Looking for a little something?</p>
+      <h2>Find your next favorite</h2>
+    </div>
+    <form class="search-form" action="{{ url_for('search') }}" method="get" role="search">
+      <label class="sr-only" for="site-search">Search outfit and room ideas</label>
+      <span aria-hidden="true">⌕</span>
+      <input id="site-search" type="search" name="q" placeholder="Try “pink room” or “casual outfit”">
+      <button class="button button-plum" type="submit">Search</button>
+    </form>
+  </section>
+
+  <section class="content-section">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Your inspiration board</p>
+        <h2>A few things to love <span aria-hidden="true">♡</span></h2>
+      </div>
+      <a class="text-link" href="{{ url_for('favorites') }}">See your favorites <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="card-grid">
+      {% for idea in featured %}
+        {% include "_card.html" %}
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="category-banner">
+    <div>
+      <p class="eyebrow">A fresh little moodboard</p>
+      <h2>Start with what inspires you.</h2>
+      <p>Save what you love, explore a new mood, and make it your own.</p>
+    </div>
+    <div class="category-links">
+      <a class="category-link" href="{{ url_for('outfits') }}"><span>✿</span><strong>Outfit ideas</strong><small>Find your everyday vibe →</small></a>
+      <a class="category-link" href="{{ url_for('decor') }}"><span>⌂</span><strong>Room inspiration</strong><small>Make your space yours →</small></a>
+      <a class="category-link" href="{{ url_for('ai') }}"><span>✧</span><strong>Ask MyVibE AI</strong><small>Get a little idea boost →</small></a>
+    </div>
+  </section>
+{% endblock %}

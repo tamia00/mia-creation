@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fff8f8">
+    <meta name="description" content="Find outfit and room inspiration that feels like you on MyVibE.">
+    <title>{% block title %}MyVibE by Tamia M.{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    {% block head %}{% endblock %}
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="{{ url_for('home') }}" aria-label="MyVibE home">
+        <span class="brand-mark" aria-hidden="true">♡</span>
+        <span>myvib<span class="brand-e">E</span><small>by Tamia M.</small></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="{{ 'active' if request.endpoint == 'home' else '' }}" href="{{ url_for('home') }}">Home</a>
+        <a class="{{ 'active' if request.endpoint == 'outfits' else '' }}" href="{{ url_for('outfits') }}">Outfits</a>
+        <a class="{{ 'active' if request.endpoint == 'decor' else '' }}" href="{{ url_for('decor') }}">Room Decor</a>
+        <a class="{{ 'active' if request.endpoint == 'favorites' else '' }}" href="{{ url_for('favorites') }}">♡ Favorites</a>
+        <a class="nav-ai {{ 'active' if request.endpoint == 'ai' else '' }}" href="{{ url_for('ai') }}">✧ MyVibE AI</a>
+      </nav>
+    </header>
+
+    <main>
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+      <a class="footer-brand" href="{{ url_for('home') }}">myvib<span>E</span> <small>by Tamia M.</small></a>
+      <p>Your vibe. Your style. Your space. <span aria-hidden="true">♡</span></p>
+      <a href="{{ url_for('ai') }}">Need a little inspo? Ask MyVibE AI ✨</a>
+    </footer>
+  </body>
+</html>

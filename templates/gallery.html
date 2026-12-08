@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | MyVibE{% endblock %}
+{% block content %}
+  <section class="page-intro">
+    <p class="eyebrow"><span aria-hidden="true">✧</span> Your inspiration edit</p>
+    <h1>{{ title }}</h1>
+    <p>{{ description }}</p>
+  </section>
+
+  {% if request.endpoint in ["outfits", "decor"] %}
+    {% if request.endpoint == "outfits" %}
+      {% set categories = ["Casual outfits", "Everyday style", "Dressy outfits", "Trendy outfits"] %}
+    {% else %}
+      {% set categories = ["Pink bedroom ideas", "Minimalist rooms", "Cozy bedroom ideas", "Modern room designs"] %}
+    {% endif %}
+    <nav class="filter-list" aria-label="Filter by category">
+      <a class="filter-chip {{ 'selected' if not category else '' }}" href="{{ url_for(request.endpoint) }}">All ideas</a>
+      {% for item in categories %}
+        <a class="filter-chip {{ 'selected' if category == item else '' }}" href="{{ url_for(request.endpoint, category=item) }}">{{ item }}</a>
+      {% endfor %}
+    </nav>
+  {% endif %}
+
+  {% if query %}
+    <p class="result-note">Showing ideas for <strong>“{{ query }}”</strong></p>
+  {% endif %}
+
+  {% if ideas %}
+    <section class="card-grid gallery-grid" aria-label="{{ title }}">
+      {% for idea in ideas %}
+        {% include "_card.html" %}
+      {% endfor %}
+    </section>
+  {% else %}
+    <section class="empty-state">
+      <span aria-hidden="true">✧</span>
+      <h2>No ideas found just yet</h2>
+      <p>Try a different search or explore all the inspiration.</p>
+      <a class="button button-plum" href="{{ url_for('home') }}">Back home</a>
+    </section>
+  {% endif %}
+{% endblock %}
