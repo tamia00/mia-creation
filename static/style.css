@@ -236,6 +236,19 @@ h1, h2, h3 { font-family: var(--serif); }
 .heart-button:hover { transform: scale(1.1); background: var(--blush); }
 .heart-button.is-saved { border-color: var(--pink); background: var(--blush); }
 
+.pinboard-section { scroll-margin-top: 20px; }
+.pinboard-intro { max-width: 290px; margin: 0 0 5px; color: var(--muted); font-size: 0.9rem; }
+.pinboard-categories { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 20px; }
+.pinboard-categories a { padding: 8px 14px; border: 1px solid #eddee4; border-radius: 999px; background: var(--white); color: var(--muted); font-size: 0.78rem; font-weight: 600; transition: background 160ms ease, color 160ms ease; }
+.pinboard-categories a:hover, .pinboard-categories a:focus-visible { background: var(--blush); color: var(--plum); }
+.pinboard-grid { columns: 3; column-gap: 22px; }
+.pin-card { display: inline-block; width: 100%; margin: 0 0 22px; overflow: hidden; break-inside: avoid; border: 1px solid #f0e5e7; border-radius: 18px; background: var(--white); box-shadow: 0 8px 25px rgba(89, 49, 73, 0.045); transition: transform 190ms ease, box-shadow 190ms ease; }
+.pin-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+.pin-card img { width: 100%; height: auto; }
+.pin-card-caption { padding: 15px 16px 17px; }
+.pin-card-caption .idea-category { margin-bottom: 4px; }
+.pin-card-caption h3 { margin: 0; font-size: 1.15rem; line-height: 1.3; }
+
 .category-banner { display: grid; grid-template-columns: 0.85fr 1.15fr; align-items: center; gap: 38px; margin-bottom: 76px; padding: 34px; border-radius: 26px; background: var(--lavender); }
 .category-banner .eyebrow { margin-bottom: 8px; }
 .category-banner h2 { max-width: 360px; margin-bottom: 12px; }
@@ -342,6 +355,8 @@ h1, h2, h3 { font-family: var(--serif); }
   .search-panel { align-items: stretch; flex-direction: column; gap: 14px; }
   .search-form { min-width: 0; }
   .category-banner { grid-template-columns: 1fr; gap: 22px; }
+  .pinboard-grid { columns: 2; column-gap: 17px; }
+  .pin-card { margin-bottom: 17px; }
   .tech-showcase { grid-template-columns: 1fr 1fr; }
   .tech-feature { min-height: 330px; }
   .tech-story { grid-template-columns: 1fr; }
@@ -367,6 +382,7 @@ h1, h2, h3 { font-family: var(--serif); }
   .content-section { margin-bottom: 54px; }
   .section-heading { align-items: flex-start; flex-direction: column; gap: 4px; }
   .card-grid { grid-template-columns: 1fr; gap: 17px; }
+  .pinboard-grid { columns: 1; }
   .idea-image-wrap, .gallery-grid .idea-image-wrap { height: 260px; }
   .category-banner { margin-bottom: 54px; padding: 23px; }
   .category-links { grid-template-columns: 1fr; }
