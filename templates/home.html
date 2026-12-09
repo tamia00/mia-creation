@@ -112,6 +112,33 @@
     </div>
   </section>
 
+  <section class="content-section pinboard-section" aria-labelledby="outfit-board-title">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Looks to love</p>
+        <h2 id="outfit-board-title">The outfit edit <span aria-hidden="true">♡</span></h2>
+      </div>
+      <a class="text-link" href="{{ url_for('outfits') }}">Browse all outfits <span aria-hidden="true">→</span></a>
+    </div>
+    <nav class="pinboard-categories" aria-label="Browse outfit inspiration">
+      <a href="{{ url_for('outfits', category='Casual outfits') }}">Casual outfits</a>
+      <a href="{{ url_for('outfits', category='Everyday style') }}">Everyday style</a>
+      <a href="{{ url_for('outfits', category='Dressy outfits') }}">Dressy outfits</a>
+      <a href="{{ url_for('outfits', category='Trendy outfits') }}">Trendy outfits</a>
+    </nav>
+    <div class="pinboard-grid">
+      {% for idea in outfit_board %}
+        <article class="pin-card" id="outfit-{{ idea.id }}">
+          <img src="{{ idea.image_url }}" alt="{{ idea.alt }}" loading="lazy">
+          <div class="pin-card-caption">
+            <p class="idea-category">{{ idea.category }}</p>
+            <h3>{{ idea.title }}</h3>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+
   <section class="category-banner">
     <div>
       <p class="eyebrow">A fresh little moodboard</p>

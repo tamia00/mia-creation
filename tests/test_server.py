@@ -34,6 +34,24 @@ class MyVibETestCase(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"Pink daydream", response.data)
 
+    def test_user_outfit_photos_show_on_home_and_outfit_gallery(self):
+        user_photos = [
+            idea for idea in server.INSPIRATIONS if "image_url" in idea
+        ]
+        self.assertEqual(len(user_photos), 6)
+
+        homepage = self.client.get("/")
+        outfits_page = self.client.get("/outfits")
+        for idea in user_photos:
+            image_url = idea["image_url"].replace("&", "&amp;").encode()
+            with self.subTest(idea=idea["id"]):
+                self.assertIn(image_url, homepage.data)
+                self.assertIn(image_url, outfits_page.data)
+
+        casual_page = self.client.get("/outfits?category=Casual%20outfits")
+        self.assertIn(b"off-duty-black", casual_page.data)
+        self.assertNotIn(b"pattern-play-knit", casual_page.data)
+
     def test_ai_page_shows_technology_photos_without_robots(self):
         response = self.client.get("/ai")
         self.assertIn(b"photo-1677442136019-21780ecad995", response.data)

@@ -2,7 +2,11 @@
   <a class="idea-image-wrap" href="{{ url_for('outfits') if idea.kind == 'outfit' else url_for('decor') }}">
     <img
       class="idea-image"
+      {% if idea.image_url is defined %}
+      src="{{ idea.image_url }}"
+      {% else %}
       src="https://images.unsplash.com/{{ idea.image }}?auto=format&fit=crop&w=900&q=85"
+      {% endif %}
       alt="{{ idea.alt }}"
       loading="lazy"
     >

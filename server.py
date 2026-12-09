@@ -74,6 +74,66 @@ INSPIRATIONS = [
         "color": "cream",
     },
     {
+        "id": "off-duty-black",
+        "title": "Off-duty in black",
+        "category": "Casual outfits",
+        "kind": "outfit",
+        "description": "An oversized dark layer and crisp sneakers make an easy everyday uniform.",
+        "image_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQytEZDxKlEvMEgTMzWpJf5YPBH6Qvmz29MkJLCmw3FjA&s=10",
+        "alt": "Casual dark hoodie and leggings with white sneakers and a cap",
+        "color": "plum",
+    },
+    {
+        "id": "comfy-zip-up",
+        "title": "Comfy zip-up layers",
+        "category": "Casual outfits",
+        "kind": "outfit",
+        "description": "A warm brown zip-up, simple tee, and relaxed black pants for a laid-back day.",
+        "image_url": "https://i.pinimg.com/1200x/59/e8/c8/59e8c80f2844478d9336dc8bb82caa6f.jpg",
+        "alt": "Brown zip-up hoodie layered over a white shirt with relaxed black pants",
+        "color": "cream",
+    },
+    {
+        "id": "patterned-knit",
+        "title": "Pattern-play knit",
+        "category": "Trendy outfits",
+        "kind": "outfit",
+        "description": "A star-pattern cardigan and loose-fit denim make a playful street-style look.",
+        "image_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQmzpMGLqBIvewSST2ro0trB4kA6MILBBE6O2agY5uCFQ&s=10",
+        "alt": "Star-pattern knit cardigan styled with loose-fit neutral jeans",
+        "color": "lavender",
+    },
+    {
+        "id": "varsity-layer",
+        "title": "Varsity in the mix",
+        "category": "Trendy outfits",
+        "kind": "outfit",
+        "description": "A statement jacket, black denim, and classic sneakers keep this look sporty.",
+        "image_url": "https://i.pinimg.com/236x/e5/74/09/e57409a3ba55470f94f258f7ac7e6529.jpg",
+        "alt": "Black varsity jacket with black jeans and high-top sneakers",
+        "color": "plum",
+    },
+    {
+        "id": "pink-set",
+        "title": "A pink moment",
+        "category": "Dressy outfits",
+        "kind": "outfit",
+        "description": "A matching pink set brings a playful, polished feel to a cozy look.",
+        "image_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRtycpACO6c9ME-hOMiVgUFGOFC7gS232ImC9u8v7bANA&s=10",
+        "alt": "Coordinated pink outfit with a matching beret",
+        "color": "pink",
+    },
+    {
+        "id": "sporty-off-duty",
+        "title": "Sporty, off-duty",
+        "category": "Everyday style",
+        "kind": "outfit",
+        "description": "A black activewear base with soft layers and a cap makes a simple athleisure look.",
+        "image_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT8tauhNHVkmBJB4xwiQ077uBFQuxc_-onG5MqZRU_m1UHJfOzLYUdnzg1m&s=10",
+        "alt": "Black activewear with a light sweatshirt layer and baseball cap",
+        "color": "cream",
+    },
+    {
         "id": "pink-daydream",
         "title": "Pink daydream",
         "category": "Pink bedroom ideas",
@@ -196,8 +256,16 @@ def home():
         for idea in INSPIRATIONS
         if idea["id"] in {"everyday-denim", "pink-daydream", "cozy-evening"}
     ]
+    outfit_board = [
+        idea
+        for idea in INSPIRATIONS
+        if idea["kind"] == "outfit" and "image_url" in idea
+    ]
     return render_template(
-        "home.html", featured=featured, saved_ids=data["saved"]
+        "home.html",
+        featured=featured,
+        outfit_board=outfit_board,
+        saved_ids=data["saved"],
     )
 
 
