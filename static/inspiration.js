@@ -11,6 +11,22 @@ function closeInspirationModal() {
   document.body.classList.remove("modal-open");
 }
 
+function showItemMatches(container, item) {
+  const heading = document.createElement("h4");
+  heading.textContent = `Similar matches for ${item.name}`;
+  const links = document.createElement("div");
+  links.className = "inspiration-retailer-row";
+  item.shopping_links.forEach((link) => {
+    const retailer = document.createElement("a");
+    retailer.href = link.url;
+    retailer.target = "_blank";
+    retailer.rel = "noopener noreferrer";
+    retailer.textContent = `Search ${item.name} on ${link.name}`;
+    links.append(retailer);
+  });
+  container.replaceChildren(heading, links);
+}
+
 inspirationModal.addEventListener("click", (event) => {
   if (event.target === inspirationModal) {
     closeInspirationModal();
@@ -48,11 +64,33 @@ async function openInspirationShopping(button) {
     heading.append(close);
     card.append(heading);
 
+    const previewWrap = document.createElement("div");
+    previewWrap.className = "inspiration-preview-wrap";
     const preview = document.createElement("img");
     preview.className = "inspiration-preview";
     preview.src = result.image_url;
     preview.alt = result.image_alt;
-    card.append(preview);
+    previewWrap.append(preview);
+    const selectedItem = document.createElement("section");
+    selectedItem.className = "inspiration-selected-item";
+    selectedItem.setAttribute("aria-live", "polite");
+    const itemHint = document.createElement("p");
+    itemHint.textContent = "Select an item below or tap a + on the image to find similar products.";
+    selectedItem.append(itemHint);
+
+    result.hotspots.forEach((hotspot) => {
+      const marker = document.createElement("button");
+      marker.type = "button";
+      marker.className = "inspiration-preview-hotspot";
+      marker.style.left = `${hotspot.x}%`;
+      marker.style.top = `${hotspot.y}%`;
+      marker.textContent = "+";
+      marker.title = `Find similar: ${hotspot.name}`;
+      marker.setAttribute("aria-label", `Find similar products for ${hotspot.name}`);
+      marker.addEventListener("click", () => showItemMatches(selectedItem, hotspot));
+      previewWrap.append(marker);
+    });
+    card.append(previewWrap);
 
     const previewCaption = document.createElement("p");
     previewCaption.className = "inspiration-preview-caption";
@@ -84,19 +122,16 @@ async function openInspirationShopping(button) {
     result.hotspots.forEach((hotspot) => {
       const item = document.createElement("article");
       item.className = "inspiration-item";
-      const name = document.createElement("h4");
-      name.textContent = hotspot.name;
-      item.append(name);
-      hotspot.shopping_links.forEach((link) => {
-        const retailer = document.createElement("a");
-        retailer.href = link.url;
-        retailer.target = "_blank";
-        retailer.rel = "noopener noreferrer";
-        retailer.textContent = link.name;
-        item.append(retailer);
+      const selectItem = document.createElement("button");
+      selectItem.type = "button";
+      selectItem.textContent = hotspot.name;
+      selectItem.addEventListener("click", () => {
+        showItemMatches(selectedItem, hotspot);
       });
+      item.append(selectItem);
       items.append(item);
     });
+    card.append(selectedItem);
     card.append(items);
 
     const note = document.createElement("p");
@@ -106,8 +141,17 @@ async function openInspirationShopping(button) {
 
     inspirationModal.replaceChildren(card);
   } catch (error) {
-    inspirationModal.innerHTML =
-      `<div class="inspiration-modal-card"><p>${error.message}</p><button type="button" class="inspiration-modal-close" onclick="this.closest('.inspiration-modal-card').remove()">Close</button></div>`;
+    const errorCard = document.createElement("div");
+    errorCard.className = "inspiration-modal-card";
+    const errorMessage = document.createElement("p");
+    errorMessage.textContent = error.message || "Similar ideas could not be loaded.";
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "inspiration-modal-close";
+    close.textContent = "Close";
+    close.addEventListener("click", closeInspirationModal);
+    errorCard.append(errorMessage, close);
+    inspirationModal.replaceChildren(errorCard);
   }
 }
 

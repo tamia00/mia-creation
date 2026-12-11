@@ -562,29 +562,88 @@ def get_ai_response(message):
 
 CURATED_HOTSPOTS = {
     "everyday-denim": [
-        {"name": "Relaxed denim jeans", "x": 55, "y": 68, "query": "women relaxed straight jeans"},
-        {"name": "Soft neutral knit", "x": 48, "y": 38, "query": "women soft neutral knit sweater"},
-        {"name": "White sneakers", "x": 58, "y": 88, "query": "women white casual sneakers"},
+        {"name": "Relaxed blue denim jeans", "x": 55, "y": 68, "query": "women relaxed fit medium wash blue straight leg denim jeans"},
+        {"name": "Soft cream knit sweater", "x": 48, "y": 38, "query": "women soft cream beige lightweight knit sweater"},
+        {"name": "White casual sneakers", "x": 58, "y": 88, "query": "women white low top casual sneakers"},
     ],
     "soft-romance": [
-        {"name": "Floaty dress", "x": 52, "y": 52, "query": "women soft floaty dress"},
-        {"name": "Delicate accessories", "x": 72, "y": 28, "query": "delicate women jewelry"},
+        {"name": "Soft neutral floaty dress", "x": 52, "y": 52, "query": "women soft neutral cream floaty midi dress"},
+        {"name": "Delicate gold accessories", "x": 72, "y": 28, "query": "women delicate gold jewelry accessories"},
     ],
     "weekend-cool": [
-        {"name": "Casual jacket", "x": 38, "y": 42, "query": "women casual everyday jacket"},
-        {"name": "Comfortable denim", "x": 58, "y": 62, "query": "women comfortable blue jeans"},
+        {"name": "Casual neutral jacket", "x": 38, "y": 42, "query": "women casual neutral everyday jacket"},
+        {"name": "Relaxed blue denim", "x": 58, "y": 62, "query": "women comfortable relaxed fit blue jeans"},
+    ],
+    "city-girl": [
+        {"name": "Polished dark outfit", "x": 52, "y": 48, "query": "women polished black city outfit tailored jacket"},
+        {"name": "Statement accessories", "x": 72, "y": 28, "query": "women statement gold accessories evening"},
+    ],
+    "colorful-layers": [
+        {"name": "Colorful cardigan or top", "x": 50, "y": 38, "query": "women colorful layered cardigan bright colors"},
+        {"name": "Everyday blue jeans", "x": 55, "y": 68, "query": "women casual blue denim jeans straight leg"},
+    ],
+    "closet-classics": [
+        {"name": "Cream classic top", "x": 48, "y": 38, "query": "women cream neutral classic top"},
+        {"name": "Blue classic jeans", "x": 55, "y": 68, "query": "women classic medium wash blue straight leg jeans"},
+    ],
+    "off-duty-black": [
+        {"name": "Oversized black hoodie", "x": 50, "y": 38, "query": "women oversized black pullover hoodie"},
+        {"name": "Black leggings", "x": 53, "y": 68, "query": "women high waist black leggings"},
+        {"name": "White sneakers", "x": 58, "y": 88, "query": "women white chunky sneakers"},
+        {"name": "Baseball cap", "x": 68, "y": 17, "query": "black women's baseball cap"},
+    ],
+    "comfy-zip-up": [
+        {"name": "Brown zip-up hoodie", "x": 50, "y": 38, "query": "women warm brown zip up hoodie"},
+        {"name": "White layering tee", "x": 50, "y": 54, "query": "women basic white crew neck t shirt"},
+        {"name": "Relaxed black pants", "x": 53, "y": 70, "query": "women relaxed fit black pants"},
+    ],
+    "patterned-knit": [
+        {"name": "Star-pattern knit cardigan", "x": 50, "y": 38, "query": "women star pattern knit cardigan neutral"},
+        {"name": "Loose neutral jeans", "x": 55, "y": 68, "query": "women loose fit light wash neutral blue jeans"},
+    ],
+    "varsity-layer": [
+        {"name": "Black varsity jacket", "x": 50, "y": 38, "query": "women black varsity bomber jacket"},
+        {"name": "Black jeans", "x": 53, "y": 68, "query": "women black straight leg jeans"},
+        {"name": "High-top sneakers", "x": 58, "y": 88, "query": "black white women's high top sneakers"},
+    ],
+    "pink-set": [
+        {"name": "Matching pink outfit set", "x": 50, "y": 48, "query": "women matching pink two piece outfit set"},
+        {"name": "Pink beret", "x": 50, "y": 18, "query": "women pink beret hat"},
+    ],
+    "sporty-off-duty": [
+        {"name": "Black activewear set", "x": 50, "y": 54, "query": "women black activewear leggings sports bra set"},
+        {"name": "Light sweatshirt layer", "x": 50, "y": 33, "query": "women light grey sweatshirt"},
+        {"name": "Baseball cap", "x": 67, "y": 17, "query": "women neutral baseball cap"},
     ],
     "pink-daydream": [
-        {"name": "Blush bedding", "x": 52, "y": 58, "query": "pink blush bedding set"},
-        {"name": "Bedside lamp", "x": 20, "y": 45, "query": "warm bedside table lamp"},
+        {"name": "Blush pink duvet cover", "x": 52, "y": 68, "query": "blush pink duvet cover bedding set"},
+        {"name": "Blush upholstered headboard", "x": 52, "y": 36, "query": "blush pink upholstered bed headboard"},
+        {"name": "Warm bedside lamp", "x": 20, "y": 45, "query": "warm white bedside table lamp bedroom"},
     ],
     "calm-corner": [
-        {"name": "Neutral bedding", "x": 52, "y": 60, "query": "cream neutral bedding"},
-        {"name": "Minimal nightstand", "x": 20, "y": 55, "query": "minimal wood nightstand"},
+        {"name": "Cream neutral bedding", "x": 52, "y": 68, "query": "cream beige neutral linen duvet cover bedding"},
+        {"name": "Light wood headboard", "x": 52, "y": 36, "query": "minimal light natural wood bed headboard"},
+        {"name": "Minimal wood nightstand", "x": 20, "y": 55, "query": "minimal light oak wood nightstand"},
     ],
     "cozy-evening": [
-        {"name": "Cozy blanket", "x": 55, "y": 68, "query": "cozy layered throw blanket"},
-        {"name": "Warm table lamp", "x": 24, "y": 42, "query": "warm cozy table lamp"},
+        {"name": "Lavender cozy throw blanket", "x": 55, "y": 68, "query": "soft lavender cozy bed throw blanket"},
+        {"name": "Neutral upholstered headboard", "x": 52, "y": 36, "query": "neutral fabric upholstered bed headboard"},
+        {"name": "Warm bedside lamp", "x": 24, "y": 42, "query": "warm amber bedside table lamp"},
+    ],
+    "modern-retreat": [
+        {"name": "Neutral modern bedding", "x": 52, "y": 68, "query": "modern cream neutral duvet cover bedding"},
+        {"name": "Modern upholstered headboard", "x": 52, "y": 36, "query": "modern beige upholstered bed headboard"},
+        {"name": "Minimal bedroom furniture", "x": 24, "y": 55, "query": "minimal modern natural wood bedside table"},
+    ],
+    "lavender-layers": [
+        {"name": "Lavender bedding", "x": 52, "y": 68, "query": "lavender purple duvet cover bedding set"},
+        {"name": "Soft neutral headboard", "x": 52, "y": 36, "query": "cream upholstered bed headboard"},
+        {"name": "Colorful accent pillows", "x": 68, "y": 56, "query": "lavender pink decorative bed throw pillows"},
+    ],
+    "sunny-space": [
+        {"name": "Cream sunny bedding", "x": 52, "y": 68, "query": "cream white cotton duvet cover bedding"},
+        {"name": "Natural woven headboard", "x": 52, "y": 36, "query": "natural rattan woven bed headboard"},
+        {"name": "Natural decor accents", "x": 76, "y": 48, "query": "natural wood bedroom decor accessories"},
     ],
 }
 
