@@ -700,9 +700,10 @@ CURATED_HOTSPOTS = {
         {"name": "Warm accent lighting", "x": 77, "y": 34, "query": "warm amber living room accent wall lighting"},
     ],
     "living-room-pin": [
-        {"name": "Dark living-room sofa", "x": 50, "y": 64, "query": "dark charcoal black upholstered living room sofa couch"},
-        {"name": "Blush pink cushions", "x": 53, "y": 53, "query": "blush pink decorative throw pillows for sofa"},
-        {"name": "Warm living-room decor", "x": 77, "y": 40, "query": "warm neutral living room decor accents"},
+        {"name": "Dark charcoal living-room sofa", "x": 68, "y": 59, "query": "dark charcoal black 3 seat living room sofa couch furniture"},
+        {"name": "Blush pink throw pillow", "x": 55, "y": 43, "query": "blush pink textured throw pillow for sofa"},
+        {"name": "Dark wood coffee table", "x": 54, "y": 75, "query": "dark walnut rectangular living room coffee table"},
+        {"name": "Blush floral wall art", "x": 43, "y": 19, "query": "blush pink floral framed wall art print"},
     ],
 }
 
