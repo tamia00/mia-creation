@@ -1,15 +1,21 @@
 """Flask app for MyVibE, a simple fashion and room inspiration website."""
 
 import json
+import uuid
 from pathlib import Path
 
-from flask import Flask, jsonify, redirect, render_template, request, url_for
+from flask import Flask, jsonify, redirect, render_template, request, send_from_directory, url_for
+from werkzeug.utils import secure_filename
 
 
 APP_FOLDER = Path(__file__).parent
 DATA_FILE = APP_FOLDER / "mia_data.json"
+UPLOAD_FOLDER = APP_FOLDER / "static" / "uploads"
+ALLOWED_UPLOADS = {"png", "jpg", "jpeg", "gif", "webp"}
+UPLOAD_FOLDER.mkdir(parents=True, exist_ok=True)
 
 app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
 
 # Each inspiration is a small dictionary so it is easy to add more ideas.
 INSPIRATIONS = [
@@ -199,12 +205,17 @@ INSPIRATIONS = [
 def load_data():
     """Load saved favorites while keeping the existing project data intact."""
     if DATA_FILE.exists():
-        with DATA_FILE.open(encoding="utf-8") as file:
-            saved_data = json.load(file)
+        try:
+            with DATA_FILE.open(encoding="utf-8") as file:
+                saved_data = json.load(file)
+        except (json.JSONDecodeError, OSError):
+            saved_data = {}
     else:
         saved_data = {}
 
     saved_data.setdefault("saved", [])
+    saved_data.setdefault("boards", [])
+    saved_data.setdefault("posts", [])
     saved_data.setdefault(
         "profile",
         {
@@ -218,9 +229,11 @@ def load_data():
 
 
 def save_data():
-    """Store favorites in the project's existing JSON data file."""
-    with DATA_FILE.open("w", encoding="utf-8") as file:
+    """Store profile, favorites, boards, and posts in the JSON data file."""
+    temp_file = DATA_FILE.with_suffix(".json.tmp")
+    with temp_file.open("w", encoding="utf-8") as file:
         json.dump(data, file, indent=2)
+    temp_file.replace(DATA_FILE)
 
 
 data = load_data()
@@ -357,13 +370,14 @@ def profile():
                 "note": note,
             }
             save_data()
-            return redirect(url_for("profile"))
+            return redirect(url_for("profile", saved="1"))
 
     return render_template(
         "profile.html",
         profile=data["profile"],
         styles=styles,
         error=error,
+        saved=request.args.get("saved") == "1",
     )
 
 
@@ -385,6 +399,121 @@ def toggle_favorite():
     if not next_page.startswith("/") or next_page.startswith("//"):
         next_page = url_for("favorites")
     return redirect(next_page)
+
+
+@app.route("/boards", methods=["GET", "POST"])
+def boards():
+    """Create boards and organize saved inspiration into collections."""
+    error = None
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        description = request.form.get("description", "").strip()
+        if not name:
+            error = "Give your board a name first."
+        elif len(name) > 60:
+            error = "Please keep board names under 60 characters."
+        elif len(description) > 200:
+            error = "Please keep board descriptions under 200 characters."
+        else:
+            data["boards"].append(
+                {
+                    "id": uuid.uuid4().hex,
+                    "name": name,
+                    "description": description,
+                    "idea_ids": [],
+                }
+            )
+            save_data()
+            return redirect(url_for("boards"))
+
+    board_ideas = {}
+    for board in data["boards"]:
+        board_ideas[board["id"]] = [
+            idea for idea in INSPIRATIONS if idea["id"] in board["idea_ids"]
+        ]
+    favorite_ideas = [
+        idea for idea in INSPIRATIONS if idea["id"] in data["saved"]
+    ]
+    return render_template(
+        "boards.html",
+        boards=data["boards"],
+        board_ideas=board_ideas,
+        favorite_ideas=favorite_ideas,
+        saved_ids=data["saved"],
+        error=error,
+    )
+
+
+@app.post("/boards/add")
+def add_to_board():
+    """Add a saved inspiration idea to one of the user's boards."""
+    board_id = request.form.get("board_id", "")
+    idea_id = request.form.get("idea_id", "")
+    known_ids = {idea["id"] for idea in INSPIRATIONS}
+    board = next(
+        (item for item in data["boards"] if item["id"] == board_id),
+        None,
+    )
+    if board is None or idea_id not in known_ids:
+        return "That board or inspiration could not be found.", 404
+
+    if idea_id not in board["idea_ids"]:
+        board["idea_ids"].append(idea_id)
+        save_data()
+    return redirect(request.form.get("next", url_for("boards")))
+
+
+@app.route("/community", methods=["GET", "POST"])
+def community():
+    """Share uploaded inspiration photos with everyone using this app."""
+    error = None
+    if request.method == "POST":
+        title = request.form.get("title", "").strip()
+        category = request.form.get("category", "").strip()
+        caption = request.form.get("caption", "").strip()
+        upload = request.files.get("photo")
+
+        if not title or len(title) > 60:
+            error = "Add a title under 60 characters."
+        elif category not in {"Outfit", "Room", "Other"}:
+            error = "Choose an outfit, room, or other category."
+        elif len(caption) > 250:
+            error = "Please keep the caption under 250 characters."
+        elif upload is None or not upload.filename:
+            error = "Choose a photo to share."
+        else:
+            filename = secure_filename(upload.filename)
+            extension = filename.rsplit(".", 1)[-1].casefold() if "." in filename else ""
+            if extension not in ALLOWED_UPLOADS:
+                error = "Upload a PNG, JPG, JPEG, GIF, or WebP image."
+            else:
+                stored_name = f"{uuid.uuid4().hex}.{extension}"
+                upload.save(UPLOAD_FOLDER / stored_name)
+                data["posts"].insert(
+                    0,
+                    {
+                        "id": uuid.uuid4().hex,
+                        "title": title,
+                        "category": category,
+                        "caption": caption,
+                        "filename": stored_name,
+                    },
+                )
+                save_data()
+                return redirect(url_for("community", shared="1"))
+
+    return render_template(
+        "community.html",
+        posts=data["posts"],
+        error=error,
+        shared=request.args.get("shared") == "1",
+    )
+
+
+@app.get("/uploads/<path:filename>")
+def uploaded_file(filename):
+    """Serve community-uploaded photos."""
+    return send_from_directory(UPLOAD_FOLDER, filename)
 
 
 @app.route("/ai")

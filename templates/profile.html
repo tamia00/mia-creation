@@ -8,6 +8,9 @@
   </section>
 
   <form class="profile-card" action="{{ url_for('profile') }}" method="post">
+    {% if saved %}
+      <p class="profile-success" role="status">Your profile was saved successfully!</p>
+    {% endif %}
     {% if error %}
       <p class="profile-error" role="alert">{{ error }}</p>
     {% endif %}

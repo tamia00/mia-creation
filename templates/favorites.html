@@ -7,6 +7,24 @@
     <p>All the outfits and room ideas you’ve saved in one happy place.</p>
   </section>
   {% if ideas %}
+    {% if boards %}
+      <section class="board-picker" aria-label="Add favorites to a board">
+        <p><strong>Add an idea to a board:</strong></p>
+        {% for idea in ideas %}
+          <form action="{{ url_for('add_to_board') }}" method="post" class="board-picker-form">
+            <input type="hidden" name="idea_id" value="{{ idea.id }}">
+            <input type="hidden" name="next" value="{{ request.full_path }}">
+            <label class="sr-only" for="board-{{ idea.id }}">Board for {{ idea.title }}</label>
+            <select id="board-{{ idea.id }}" name="board_id">
+              {% for board in boards %}
+                <option value="{{ board.id }}">{{ board.name }}</option>
+              {% endfor %}
+            </select>
+            <button class="button button-outline" type="submit">Add {{ idea.title }}</button>
+          </form>
+        {% endfor %}
+      </section>
+    {% endif %}
     <section class="card-grid gallery-grid" aria-label="Saved inspiration">
       {% for idea in ideas %}
         {% include "_card.html" %}

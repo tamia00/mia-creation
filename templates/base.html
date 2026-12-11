@@ -23,6 +23,8 @@
         <a class="{{ 'active' if request.endpoint == 'outfits' else '' }}" href="{{ url_for('outfits') }}">Outfits</a>
         <a class="{{ 'active' if request.endpoint == 'decor' else '' }}" href="{{ url_for('decor') }}">Room Decor</a>
         <a class="{{ 'active' if request.endpoint == 'favorites' else '' }}" href="{{ url_for('favorites') }}">♡ Favorites</a>
+        <a class="{{ 'active' if request.endpoint == 'boards' else '' }}" href="{{ url_for('boards') }}">Boards</a>
+        <a class="{{ 'active' if request.endpoint == 'community' else '' }}" href="{{ url_for('community') }}">Community</a>
         <a class="{{ 'active' if request.endpoint == 'profile' else '' }}" href="{{ url_for('profile') }}">My Profile</a>
         <a class="nav-ai {{ 'active' if request.endpoint == 'ai' else '' }}" href="{{ url_for('ai') }}">✧ MyVibE AI</a>
       </nav>
