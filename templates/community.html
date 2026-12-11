@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Community | MyVibE{% endblock %}
+{% block content %}
+  <section class="page-intro">
+    <p class="eyebrow"><span aria-hidden="true">✧</span> Share what inspires you</p>
+    <h1>The MyVibE community</h1>
+    <p>Upload an outfit or room photo for other visitors using this app to discover.</p>
+  </section>
+
+  <section class="share-layout">
+    <article class="share-card">
+      <p class="eyebrow">Share a photo</p>
+      {% if shared %}
+        <p class="profile-success" role="status">Your photo was shared!</p>
+      {% endif %}
+      {% if error %}
+        <p class="profile-error" role="alert">{{ error }}</p>
+      {% endif %}
+      <form class="community-form" action="{{ url_for('community') }}" method="post" enctype="multipart/form-data">
+        <label for="post-title">Title</label>
+        <input id="post-title" name="title" maxlength="60" required>
+        <label for="post-category">Category</label>
+        <select id="post-category" name="category" required>
+          <option value="Outfit">Outfit</option>
+          <option value="Room">Room</option>
+          <option value="Other">Other</option>
+        </select>
+        <label for="post-caption">Caption</label>
+        <textarea id="post-caption" name="caption" maxlength="250"></textarea>
+        <label for="post-photo">Photo</label>
+        <input id="post-photo" name="photo" type="file" accept="image/png,image/jpeg,image/gif,image/webp" required>
+        <button class="button button-plum" type="submit">Share to community</button>
+      </form>
+    </article>
+
+    <div>
+      {% if posts %}
+        <div class="community-grid">
+          {% for post in posts %}
+            <article class="community-card">
+              <img src="{{ url_for('uploaded_file', filename=post.filename) }}" alt="{{ post.title }}">
+              <div class="community-card-copy">
+                <p class="idea-category">{{ post.category }}</p>
+                <h2>{{ post.title }}</h2>
+                {% if post.caption %}<p>{{ post.caption }}</p>{% endif %}
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <section class="empty-state">
+          <span aria-hidden="true">✧</span>
+          <h2>Be the first to share</h2>
+          <p>Upload an outfit or room photo to start the community gallery.</p>
+        </section>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

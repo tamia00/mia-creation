@@ -3,6 +3,7 @@
 import json
 import tempfile
 import unittest
+from io import BytesIO
 from pathlib import Path
 
 import server
@@ -12,8 +13,11 @@ class MyVibETestCase(unittest.TestCase):
     def setUp(self):
         self.original_data = server.data.copy()
         self.original_data_file = server.DATA_FILE
+        self.original_upload_folder = server.UPLOAD_FOLDER
         self.temp_folder = tempfile.TemporaryDirectory()
         server.DATA_FILE = Path(self.temp_folder.name) / "mia_data.json"
+        server.UPLOAD_FOLDER = Path(self.temp_folder.name) / "uploads"
+        server.UPLOAD_FOLDER.mkdir()
         server.data.clear()
         server.data.update(
             {
@@ -24,6 +28,8 @@ class MyVibETestCase(unittest.TestCase):
                     "favorite_colors": "",
                     "note": "",
                 },
+                "boards": [],
+                "posts": [],
             }
         )
         self.client = server.app.test_client()
@@ -32,6 +38,7 @@ class MyVibETestCase(unittest.TestCase):
         server.data.clear()
         server.data.update(self.original_data)
         server.DATA_FILE = self.original_data_file
+        server.UPLOAD_FOLDER = self.original_upload_folder
         self.temp_folder.cleanup()
 
     def test_main_pages_and_search_load(self):
@@ -128,6 +135,45 @@ class MyVibETestCase(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"Please choose one", response.data)
+
+    def test_board_can_be_created_and_filled(self):
+        response = self.client.post(
+            "/boards",
+            data={"name": "Pink room", "description": "Soft and cozy"},
+        )
+        self.assertEqual(response.status_code, 302)
+        board = server.data["boards"][0]
+
+        response = self.client.post(
+            "/boards/add",
+            data={
+                "board_id": board["id"],
+                "idea_id": "pink-daydream",
+                "next": "/boards",
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("pink-daydream", board["idea_ids"])
+
+    def test_community_upload_is_saved_and_served(self):
+        response = self.client.post(
+            "/community",
+            data={
+                "title": "My pink look",
+                "category": "Outfit",
+                "caption": "A cozy everyday outfit",
+                "photo": (BytesIO(b"fake-image"), "look.png"),
+            },
+            content_type="multipart/form-data",
+        )
+        self.assertEqual(response.status_code, 302)
+        post = server.data["posts"][0]
+        self.assertEqual(post["title"], "My pink look")
+
+        response = self.client.get(
+            f"/uploads/{post['filename']}"
+        )
+        self.assertEqual(response.status_code, 200)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Your Boards | MyVibE{% endblock %}
+{% block content %}
+  <section class="page-intro">
+    <p class="eyebrow"><span aria-hidden="true">♡</span> Your inspiration collections</p>
+    <h1>Your boards</h1>
+    <p>Create a board, then add favorites to keep your ideas organized.</p>
+  </section>
+
+  <section class="board-grid">
+    <article class="board-card">
+      <p class="eyebrow">Make a new board</p>
+      {% if error %}
+        <p class="profile-error" role="alert">{{ error }}</p>
+      {% endif %}
+      <form class="board-form" action="{{ url_for('boards') }}" method="post">
+        <label for="board-name">Board name</label>
+        <input id="board-name" name="name" maxlength="60" placeholder="Dreamy pink bedroom" required>
+        <label for="board-description">Description</label>
+        <textarea id="board-description" name="description" maxlength="200" placeholder="What belongs on this board?"></textarea>
+        <button class="button button-plum" type="submit">Create board</button>
+      </form>
+    </article>
+
+    {% for board in boards %}
+      <article class="board-card">
+        <p class="idea-category">Board</p>
+        <h2>{{ board.name }}</h2>
+        {% if board.description %}<p>{{ board.description }}</p>{% endif %}
+        {% if board_ideas[board.id] %}
+          <div class="board-thumbnails">
+            {% for idea in board_ideas[board.id] %}
+              {% if idea.image_url is defined %}
+                <img src="{{ idea.image_url }}" alt="{{ idea.alt }}" loading="lazy">
+              {% else %}
+                <img src="https://images.unsplash.com/{{ idea.image }}?auto=format&fit=crop&w=300&q=80" alt="{{ idea.alt }}" loading="lazy">
+              {% endif %}
+            {% endfor %}
+          </div>
+        {% else %}
+          <p>Empty for now. Add a favorite from the Favorites page.</p>
+        {% endif %}
+      </article>
+    {% else %}
+      <article class="board-card">
+        <p class="eyebrow">Start collecting</p>
+        <h2>No boards yet</h2>
+        <p>Create your first board to organize saved outfits and rooms.</p>
+      </article>
+    {% endfor %}
+  </section>
+{% endblock %}

@@ -331,7 +331,10 @@ def favorites():
         idea for idea in INSPIRATIONS if idea["id"] in data["saved"]
     ]
     return render_template(
-        "favorites.html", ideas=saved_ideas, saved_ids=data["saved"]
+        "favorites.html",
+        ideas=saved_ideas,
+        saved_ids=data["saved"],
+        boards=data["boards"],
     )
 
 
