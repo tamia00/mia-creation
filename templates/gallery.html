@@ -11,7 +11,7 @@
     {% if request.endpoint == "outfits" %}
       {% set categories = ["Casual outfits", "Everyday style", "Dressy outfits", "Trendy outfits"] %}
     {% else %}
-      {% set categories = ["Pink bedroom ideas", "Minimalist rooms", "Cozy bedroom ideas", "Modern room designs"] %}
+      {% set categories = ["Pink bedroom ideas", "Minimalist rooms", "Cozy bedroom ideas", "Modern room designs", "Neutral bedrooms", "Moody bedrooms", "Blue & violet bedrooms", "Botanical green bedrooms"] %}
     {% endif %}
     <nav class="filter-list" aria-label="Filter by category">
       <a class="filter-chip {{ 'selected' if not category else '' }}" href="{{ url_for(request.endpoint) }}">All ideas</a>

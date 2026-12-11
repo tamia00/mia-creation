@@ -201,6 +201,78 @@ INSPIRATIONS = [
         "alt": "Bright room with natural details and soft decor",
         "color": "cream",
     },
+    {
+        "id": "stone-and-brass",
+        "title": "Stone & brushed brass",
+        "category": "Neutral bedrooms",
+        "kind": "decor",
+        "description": "A calm hotel-inspired bedroom with ivory bedding, a sculpted charcoal headboard, taupe layers, warm bedside lamps, and natural wood details.",
+        "image_url": "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=900&q=80",
+        "alt": "Neutral hotel bedroom with a charcoal headboard, white layered bedding, warm lamps, and a light wood nightstand",
+        "color": "cream",
+        "details": [
+            "Ivory cotton bedding",
+            "Charcoal panel headboard",
+            "Brushed brass lamps",
+            "Taupe knit throw",
+            "Light wood nightstands",
+            "Soft floor-length curtains",
+        ],
+    },
+    {
+        "id": "midnight-suite",
+        "title": "Midnight hotel suite",
+        "category": "Moody bedrooms",
+        "kind": "decor",
+        "description": "A dramatic charcoal feature wall meets a channel-tufted ivory bed, layered white linen, smoky gray pillows, sculptural brass lighting, and full-height curtains.",
+        "image_url": "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=800&q=74",
+        "alt": "Modern bedroom with a dark charcoal wall, ivory upholstered bed, white bedding, gray curtains, and brass lighting",
+        "color": "plum",
+        "details": [
+            "Charcoal statement wall",
+            "Channel-tufted ivory bed",
+            "Layered white linen",
+            "Smoky gray accent pillows",
+            "Sculptural brass chandelier",
+            "Matching bedside lamps",
+            "Full-height gray curtains",
+        ],
+    },
+    {
+        "id": "neon-midnight",
+        "title": "Neon midnight hideaway",
+        "category": "Blue & violet bedrooms",
+        "kind": "decor",
+        "description": "Turn a dark bedroom into a cozy color story with deep bedding, a tufted bed, blue-violet LED glow, plush pillows, and soft layered textures.",
+        "image_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSwJt3Hdp-UEQ1l3FYtenYwj8Lp3k4SEGBeBolKcIRPuQ&s=10",
+        "alt": "Dark bedroom with a tufted bed, dark bedding, and colorful LED lighting",
+        "color": "lavender",
+        "details": [
+            "Deep charcoal bedding",
+            "Tufted statement headboard",
+            "Blue-violet LED accents",
+            "Plush layered pillows",
+            "Soft ambient lighting",
+        ],
+    },
+    {
+        "id": "botanical-night",
+        "title": "Botanical night garden",
+        "category": "Botanical green bedrooms",
+        "kind": "decor",
+        "description": "Build a cozy, layered retreat with dark bedding, leafy green plants, a vanity corner, warm twinkle lights, and soft accent textures.",
+        "image_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSFaDEdCs83vD9hcZo344ReMAgOpyEBgtduB76tt4RhVg&s=10",
+        "alt": "Cozy bedroom with dark bedding, green plants, a vanity, and warm lights",
+        "color": "cream",
+        "details": [
+            "Charcoal layered bedding",
+            "Leafy green plants",
+            "Vanity and mirror corner",
+            "Warm string lights",
+            "Soft textured cushions",
+            "Cozy ambient glow",
+        ],
+    },
 ]
 
 PINBOARD_INSPIRATIONS = [
@@ -324,10 +396,17 @@ def home():
         for idea in INSPIRATIONS
         if idea["kind"] == "outfit" and "image_url" in idea
     ]
+    room_board = [
+        idea
+        for idea in INSPIRATIONS
+        if idea["id"]
+        in {"stone-and-brass", "midnight-suite", "neon-midnight", "botanical-night"}
+    ]
     return render_template(
         "home.html",
         featured=featured,
         outfit_board=outfit_board,
+        room_board=room_board,
         saved_ids=data["saved"],
     )
 
@@ -683,6 +762,35 @@ CURATED_HOTSPOTS = {
         {"name": "Cream sunny bedding", "x": 52, "y": 68, "query": "cream white cotton duvet cover bedding"},
         {"name": "Natural woven headboard", "x": 52, "y": 36, "query": "natural rattan woven bed headboard"},
         {"name": "Natural decor accents", "x": 76, "y": 48, "query": "natural wood bedroom decor accessories"},
+    ],
+    "stone-and-brass": [
+        {"name": "Ivory layered bedding", "x": 52, "y": 68, "query": "ivory white cotton duvet cover layered bedding set"},
+        {"name": "Charcoal panel headboard", "x": 54, "y": 38, "query": "charcoal gray upholstered panel bed headboard"},
+        {"name": "Brushed brass bedside lamp", "x": 87, "y": 46, "query": "brushed brass bedroom bedside table lamp"},
+        {"name": "Light wood nightstand", "x": 88, "y": 73, "query": "light oak bedroom nightstand drawer"},
+        {"name": "Taupe textured throw", "x": 57, "y": 72, "query": "taupe beige chunky knit bed throw blanket"},
+    ],
+    "midnight-suite": [
+        {"name": "Ivory channel-tufted bed", "x": 52, "y": 61, "query": "ivory channel tufted upholstered bed frame"},
+        {"name": "Layered white bedding", "x": 55, "y": 73, "query": "layered white cotton duvet cover bedding set"},
+        {"name": "Charcoal bedroom paint", "x": 24, "y": 44, "query": "dark charcoal gray bedroom wall paint"},
+        {"name": "Sculptural brass chandelier", "x": 52, "y": 20, "query": "sculptural brushed brass bedroom chandelier"},
+        {"name": "Gray floor-length curtains", "x": 91, "y": 43, "query": "full length warm gray bedroom curtains"},
+        {"name": "Matching bedside lamp", "x": 88, "y": 55, "query": "warm brass bedroom bedside table lamp"},
+        {"name": "Soft gray accent pillows", "x": 42, "y": 61, "query": "smoky gray textured decorative bed pillows"},
+    ],
+    "neon-midnight": [
+        {"name": "Dark charcoal duvet set", "x": 52, "y": 67, "query": "charcoal black duvet cover bedding set"},
+        {"name": "Tufted bed headboard", "x": 52, "y": 35, "query": "dark charcoal tufted upholstered bed headboard"},
+        {"name": "Blue-violet LED strip lights", "x": 20, "y": 20, "query": "blue violet RGB LED strip lights bedroom"},
+        {"name": "Plush accent pillows", "x": 64, "y": 56, "query": "purple blue plush throw pillows for bed"},
+    ],
+    "botanical-night": [
+        {"name": "Charcoal layered comforter", "x": 52, "y": 67, "query": "charcoal black layered comforter duvet set"},
+        {"name": "Leafy bedroom plant", "x": 18, "y": 43, "query": "leafy green indoor plant bedroom decor"},
+        {"name": "Vanity and mirror", "x": 78, "y": 55, "query": "dark wood bedroom vanity table mirror"},
+        {"name": "Warm string lights", "x": 42, "y": 18, "query": "warm white bedroom fairy string lights"},
+        {"name": "Textured green cushions", "x": 63, "y": 58, "query": "sage green textured decorative bed pillows"},
     ],
     "dark-bedroom-pin": [
         {"name": "Dark upholstered headboard", "x": 52, "y": 34, "query": "charcoal dark tufted upholstered bed headboard"},

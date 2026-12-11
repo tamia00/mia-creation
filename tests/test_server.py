@@ -53,12 +53,21 @@ class MyVibETestCase(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"Pink daydream", response.data)
 
+        response = self.client.get("/decor?category=Blue%20%26%20violet%20bedrooms")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"Neon midnight hideaway", response.data)
+
         outfits_page = self.client.get("/outfits")
         self.assertIn(b'data-inspiration-id="everyday-denim"', outfits_page.data)
+        homepage = self.client.get("/")
+        self.assertIn(b"Bedrooms with a little extra magic", homepage.data)
+        self.assertIn(b"stone-and-brass", homepage.data)
 
     def test_user_outfit_photos_show_on_home_and_outfit_gallery(self):
         user_photos = [
-            idea for idea in server.INSPIRATIONS if "image_url" in idea
+            idea
+            for idea in server.INSPIRATIONS
+            if idea["kind"] == "outfit" and "image_url" in idea
         ]
         self.assertEqual(len(user_photos), 6)
 

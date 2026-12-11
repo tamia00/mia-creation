@@ -124,6 +124,27 @@
     </div>
   </section>
 
+  <section class="content-section room-color-edit" aria-labelledby="room-color-title">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Layered color stories</p>
+        <h2 id="room-color-title">Bedrooms with a little extra magic <span aria-hidden="true">✧</span></h2>
+      </div>
+      <a class="text-link" href="{{ url_for('decor') }}">Browse every room idea <span aria-hidden="true">→</span></a>
+    </div>
+    <nav class="pinboard-categories" aria-label="Browse bedrooms by color">
+      <a href="{{ url_for('decor', category='Neutral bedrooms') }}">Soft neutrals</a>
+      <a href="{{ url_for('decor', category='Moody bedrooms') }}">Moody charcoal</a>
+      <a href="{{ url_for('decor', category='Blue & violet bedrooms') }}">Blue &amp; violet</a>
+      <a href="{{ url_for('decor', category='Botanical green bedrooms') }}">Botanical green</a>
+    </nav>
+    <div class="card-grid">
+      {% for idea in room_board %}
+        {% include "_card.html" %}
+      {% endfor %}
+    </div>
+  </section>
+
   <section class="content-section pinboard-section" aria-labelledby="outfit-board-title">
     <div class="section-heading">
       <div>
