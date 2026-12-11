@@ -40,20 +40,81 @@ function addImageResults(images) {
   gallery.className = "chat-image-gallery";
   images.forEach((image) => {
     const figure = document.createElement("figure");
+    const photoWrap = document.createElement("div");
+    photoWrap.className = "chat-photo-wrap";
     const photo = document.createElement("img");
     photo.src = image.url;
     photo.alt = image.alt;
     photo.loading = "lazy";
-    figure.append(photo);
+    photoWrap.append(photo);
+
+    (image.hotspots || []).forEach((hotspot) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "chat-hotspot";
+      button.style.left = `${hotspot.x}%`;
+      button.style.top = `${hotspot.y}%`;
+      button.setAttribute("aria-label", `Shop similar ${hotspot.name}`);
+      button.title = `Shop similar: ${hotspot.name}`;
+      button.textContent = "+";
+      button.addEventListener("click", () => {
+        showShoppingLinks(photoWrap, hotspot.name, hotspot.shopping_links);
+      });
+      photoWrap.append(button);
+    });
+    figure.append(photoWrap);
 
     const caption = document.createElement("figcaption");
     caption.textContent = image.title;
     figure.append(caption);
+
+    const shopLinks = document.createElement("div");
+    shopLinks.className = "chat-shop-links";
+    const shopLabel = document.createElement("span");
+    shopLabel.textContent = "Shop similar:";
+    shopLinks.append(shopLabel);
+    (image.shopping_links || []).forEach((link) => {
+      const retailer = document.createElement("a");
+      retailer.href = link.url;
+      retailer.target = "_blank";
+      retailer.rel = "noopener noreferrer";
+      retailer.textContent = link.name;
+      shopLinks.append(retailer);
+    });
+    const availability = document.createElement("small");
+    availability.textContent = "Check each retailer for price and availability.";
+    shopLinks.append(availability);
+    figure.append(shopLinks);
     gallery.append(figure);
   });
   message.append(gallery);
   chatMessages.append(message);
   chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function showShoppingLinks(photoWrap, itemName, shoppingLinks) {
+  photoWrap.querySelector(".chat-shopping-popover")?.remove();
+  const popover = document.createElement("div");
+  popover.className = "chat-shopping-popover";
+
+  const title = document.createElement("strong");
+  title.textContent = itemName;
+  popover.append(title);
+  (shoppingLinks || []).forEach((link) => {
+    const retailer = document.createElement("a");
+    retailer.href = link.url;
+    retailer.target = "_blank";
+    retailer.rel = "noopener noreferrer";
+    retailer.textContent = `Find on ${link.name}`;
+    popover.append(retailer);
+  });
+  const close = document.createElement("button");
+  close.type = "button";
+  close.className = "chat-popover-close";
+  close.textContent = "Close";
+  close.addEventListener("click", () => popover.remove());
+  popover.append(close);
+  photoWrap.append(popover);
 }
 
 async function sendMessage(text) {

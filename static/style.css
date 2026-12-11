@@ -478,6 +478,72 @@ h1, h2, h3 { font-family: var(--serif); }
   font-size: 0.76rem;
   font-weight: 700;
 }
+.chat-photo-wrap {
+  position: relative;
+}
+.chat-hotspot {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--white);
+  border-radius: 50%;
+  background: var(--pink-dark);
+  box-shadow: 0 2px 8px rgba(89, 49, 73, 0.35);
+  color: var(--white);
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.chat-hotspot:hover,
+.chat-hotspot:focus-visible {
+  background: var(--plum);
+}
+.chat-shopping-popover {
+  position: absolute;
+  z-index: 5;
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
+  display: grid;
+  gap: 7px;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: var(--shadow);
+  color: var(--plum);
+  font-size: 0.78rem;
+}
+.chat-shopping-popover a {
+  color: var(--pink-dark);
+  font-weight: 700;
+  text-decoration: underline;
+}
+.chat-popover-close {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  text-align: left;
+}
+.chat-shop-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 9px;
+  align-items: center;
+  padding: 8px 10px 10px;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+.chat-shop-links a {
+  color: var(--pink-dark);
+  font-weight: 700;
+  text-decoration: underline;
+}
+.chat-shop-links small {
+  flex-basis: 100%;
+}
 
 @media (max-width: 860px) {
   .site-header { flex-direction: column; gap: 8px; padding-top: 16px; padding-bottom: 12px; }

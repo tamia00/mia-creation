@@ -118,6 +118,20 @@ class MyVibETestCase(unittest.TestCase):
             self.assertIn("title", image)
             self.assertIn("alt", image)
             self.assertIn("url", image)
+            self.assertIn("shopping_links", image)
+            retailers = {link["name"] for link in image["shopping_links"]}
+            self.assertIn("Amazon", retailers)
+            self.assertIn("Wayfair", retailers)
+            for link in image["shopping_links"]:
+                self.assertTrue(link["url"].startswith("https://"))
+        hotspot_result = response.json["images"][0]
+        if hotspot_result["title"] == "The everyday edit":
+            self.assertGreater(len(hotspot_result["hotspots"]), 0)
+            for hotspot in hotspot_result["hotspots"]:
+                self.assertIn("name", hotspot)
+                self.assertIn("x", hotspot)
+                self.assertIn("y", hotspot)
+                self.assertGreater(len(hotspot["shopping_links"]), 0)
 
         response = self.client.post(
             "/api/chat",
