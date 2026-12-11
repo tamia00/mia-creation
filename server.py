@@ -399,8 +399,7 @@ def home():
     room_board = [
         idea
         for idea in INSPIRATIONS
-        if idea["id"]
-        in {"stone-and-brass", "midnight-suite", "neon-midnight", "botanical-night"}
+        if idea["id"] in {"stone-and-brass", "midnight-suite"}
     ]
     return render_template(
         "home.html",
