@@ -101,7 +101,7 @@ async function openInspirationShopping(button) {
 
     const note = document.createElement("p");
     note.className = "inspiration-stock-note";
-    note.textContent = "Retailers show similar search results. Check each site for exact matches, current price, size, and availability.";
+    note.textContent = "Some links may be affiliate links; MyVibE may earn a commission on qualifying purchases at no extra cost to you. Retailers control current price, sizes, and availability.";
     card.append(note);
 
     inspirationModal.replaceChildren(card);

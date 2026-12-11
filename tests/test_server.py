@@ -1,6 +1,7 @@
 """Focused tests for the MyVibE pages, favorites, and chat assistant."""
 
 import json
+import os
 import tempfile
 import unittest
 from io import BytesIO
@@ -181,6 +182,60 @@ class MyVibETestCase(unittest.TestCase):
             link["name"] for link in room_response.json["shopping_links"]
         }
         self.assertEqual(room_retailers, {"Amazon", "Wayfair"})
+
+    def test_affiliate_tracking_is_applied_only_when_configured(self):
+        original_environment = {
+            key: os.environ.get(key)
+            for key in (
+                "AMAZON_ASSOCIATE_TAG",
+                "FASHION_NOVA_AFFILIATE_URL_TEMPLATE",
+                "WAYFAIR_AFFILIATE_URL_TEMPLATE",
+            )
+        }
+        try:
+            for key in original_environment:
+                os.environ.pop(key, None)
+
+            ordinary_links = server.build_shopping_links(
+                "relaxed denim jeans", "outfit"
+            )
+            self.assertTrue(all(not link["affiliate"] for link in ordinary_links))
+
+            os.environ["AMAZON_ASSOCIATE_TAG"] = "sample-20"
+            os.environ["FASHION_NOVA_AFFILIATE_URL_TEMPLATE"] = (
+                "https://tracking.example/click?search={query}"
+            )
+            tracked_links = server.build_shopping_links(
+                "relaxed denim jeans", "outfit"
+            )
+            amazon = next(link for link in tracked_links if link["name"] == "Amazon")
+            fashion_nova = next(
+                link for link in tracked_links if link["name"] == "Fashion Nova"
+            )
+            self.assertIn("tag=sample-20", amazon["url"])
+            self.assertTrue(amazon["affiliate"])
+            self.assertIn("search=relaxed+denim+jeans", fashion_nova["url"])
+            self.assertTrue(fashion_nova["affiliate"])
+
+            os.environ["FASHION_NOVA_AFFILIATE_URL_TEMPLATE"] = (
+                "javascript:alert({query})"
+            )
+            safe_fallback = server.build_shopping_links(
+                "relaxed denim jeans", "outfit"
+            )
+            fashion_nova = next(
+                link for link in safe_fallback if link["name"] == "Fashion Nova"
+            )
+            self.assertTrue(
+                fashion_nova["url"].startswith("https://www.fashionnova.com/")
+            )
+            self.assertFalse(fashion_nova["affiliate"])
+        finally:
+            for key, value in original_environment.items():
+                if value is None:
+                    os.environ.pop(key, None)
+                else:
+                    os.environ[key] = value
 
     def test_profile_can_be_saved_and_validated(self):
         response = self.client.post(

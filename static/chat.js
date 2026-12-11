@@ -82,7 +82,7 @@ function addImageResults(images) {
       shopLinks.append(retailer);
     });
     const availability = document.createElement("small");
-    availability.textContent = "Check each retailer for price and availability.";
+    availability.textContent = "Some links may be affiliate links. MyVibE may earn a commission on qualifying purchases at no extra cost. Check retailer prices and availability.";
     shopLinks.append(availability);
     figure.append(shopLinks);
     gallery.append(figure);

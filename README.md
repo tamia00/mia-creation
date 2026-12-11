@@ -37,5 +37,23 @@ The assistant uses simple Python keyword matching rather than a paid AI
 service. Inspiration photos load from Unsplash, so an internet connection is
 needed for the photos and optional Google Fonts.
 
+## Shopping and affiliate links
+
+Shopping links use retailer searches by default. To enable affiliate tracking,
+first join the retailer's affiliate program and use only tracking formats
+provided by its dashboard:
+
+- Set `AMAZON_ASSOCIATE_TAG` to your approved Amazon Associates tracking tag.
+- Set `FASHION_NOVA_AFFILIATE_URL_TEMPLATE` and/or
+  `WAYFAIR_AFFILIATE_URL_TEMPLATE` to an approved tracking URL template from
+  the retailer or its affiliate network. Templates may use `{query}` for the
+  URL-encoded search text or `{destination}` for the fully encoded retailer
+  search URL.
+
+Set these variables in the hosting provider's environment configuration; do
+not commit account credentials or tracking secrets. Unconfigured links remain
+ordinary searches. MyVibE displays an affiliate disclosure beside shopping
+links. Retailers control product matches, prices, sizes, and stock.
+
 This is a school-project learning app. Flask's built-in development server is
 for development, not for hosting a public production website.

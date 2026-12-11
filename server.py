@@ -1,9 +1,10 @@
 """Flask app for MyVibE, a simple fashion and room inspiration website."""
 
 import json
+import os
 import uuid
 from pathlib import Path
-from urllib.parse import quote_plus
+from urllib.parse import parse_qsl, quote, quote_plus, urlencode, urlsplit, urlunsplit
 
 from flask import Flask, jsonify, redirect, render_template, request, send_from_directory, url_for
 from werkzeug.utils import secure_filename
@@ -589,28 +590,45 @@ CURATED_HOTSPOTS = {
 
 
 def build_shopping_links(query, kind):
-    """Build specific retailer searches; availability is checked at the retailer."""
+    """Build retailer searches and apply configured affiliate tracking."""
     encoded = quote_plus(query)
-    links = [
-        {
-            "name": "Amazon",
-            "url": f"https://www.amazon.com/s?k={encoded}",
-        },
-    ]
+    amazon_url = f"https://www.amazon.com/s?k={encoded}"
+    amazon_tag = os.environ.get("AMAZON_ASSOCIATE_TAG", "").strip()
+    if amazon_tag:
+        parts = urlsplit(amazon_url)
+        query_params = parse_qsl(parts.query, keep_blank_values=True)
+        query_params.append(("tag", amazon_tag))
+        amazon_url = urlunsplit(
+            (parts.scheme, parts.netloc, parts.path, urlencode(query_params), parts.fragment)
+        )
+    links = [{"name": "Amazon", "url": amazon_url, "affiliate": bool(amazon_tag)}]
     if kind == "outfit":
-        links.append(
-            {
-                "name": "Fashion Nova",
-                "url": f"https://www.fashionnova.com/search?q={encoded}",
-            }
-        )
+        name = "Fashion Nova"
+        destination = f"https://www.fashionnova.com/search?q={encoded}"
+        template = os.environ.get("FASHION_NOVA_AFFILIATE_URL_TEMPLATE", "").strip()
     else:
-        links.append(
-            {
-                "name": "Wayfair",
-                "url": f"https://www.wayfair.com/keyword.php?keyword={encoded}",
-            }
+        name = "Wayfair"
+        destination = f"https://www.wayfair.com/keyword.php?keyword={encoded}"
+        template = os.environ.get("WAYFAIR_AFFILIATE_URL_TEMPLATE", "").strip()
+
+    has_template_tokens = "{query}" in template or "{destination}" in template
+    affiliate_url = template
+    if "{query}" in affiliate_url:
+        affiliate_url = affiliate_url.replace("{query}", encoded)
+    if "{destination}" in affiliate_url:
+        affiliate_url = affiliate_url.replace(
+            "{destination}", quote(destination, safe="")
         )
+    use_affiliate_url = (
+        has_template_tokens and urlsplit(affiliate_url).scheme == "https"
+    )
+    links.append(
+        {
+            "name": name,
+            "url": affiliate_url if use_affiliate_url else destination,
+            "affiliate": use_affiliate_url,
+        }
+    )
     return links
 
 
