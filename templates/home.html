@@ -14,7 +14,7 @@
     </div>
     <div class="hero-art">
       <div class="hero-photo">
-        <img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1100&q=90" alt="Soft, sunny bedroom with a calm and welcoming style">
+        <img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=900&q=80" alt="Soft, sunny bedroom with a calm and welcoming style" fetchpriority="high" decoding="async">
       </div>
       <span class="hero-sticker sticker-top" aria-hidden="true">ideas for<br>what's next <span>✧</span></span>
       <span class="hero-sticker sticker-bottom" aria-hidden="true">creative<br>by nature ✨</span>
@@ -71,6 +71,7 @@
             src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSwJt3Hdp-UEQ1l3FYtenYwj8Lp3k4SEGBeBolKcIRPuQ&amp;s=10"
             alt="Bedroom with a tufted bed, dark bedding, and colorful LED lighting"
             loading="lazy"
+            decoding="async"
           >
         </button>
         <div class="pin-card-caption">
@@ -84,6 +85,7 @@
             src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSFaDEdCs83vD9hcZo344ReMAgOpyEBgtduB76tt4RhVg&amp;s=10"
             alt="Warm bedroom with dark bedding, a vanity, plants, and soft lights"
             loading="lazy"
+            decoding="async"
           >
         </button>
         <div class="pin-card-caption">
@@ -97,6 +99,7 @@
             src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSo_byM4UfIPuostwESS5mWLDda8kYuDU8g0PKjbHCbiw&amp;s=10"
             alt="Modern dark living room with a black sofa and warm accent lighting"
             loading="lazy"
+            decoding="async"
           >
         </button>
         <div class="pin-card-caption">
@@ -110,6 +113,7 @@
             src="https://i.pinimg.com/736x/50/49/61/5049615887172002e93b8969f7c7cbae.jpg"
             alt="Living room with a dark sofa, blush cushions, and warm decor"
             loading="lazy"
+            decoding="async"
           >
         </button>
         <div class="pin-card-caption">
@@ -138,7 +142,7 @@
       {% for idea in outfit_board %}
         <article class="pin-card" id="outfit-{{ idea.id }}">
           <button class="pin-image-trigger" type="button" data-inspiration-id="{{ idea.id }}" aria-label="Shop similar items for {{ idea.title }}">
-            <img src="{{ idea.image_url }}" alt="{{ idea.alt }}" loading="lazy">
+            <img src="{{ idea.image_url }}" alt="{{ idea.alt }}" loading="lazy" decoding="async">
           </button>
           <div class="pin-card-caption">
             <p class="idea-category">{{ idea.category }}</p>

@@ -100,6 +100,7 @@ async function openInspirationShopping(button) {
     preview.className = "inspiration-preview";
     preview.src = result.image_url;
     preview.alt = result.image_alt;
+    preview.decoding = "async";
     previewWrap.append(preview);
     enableHotspotToggle(preview, previewWrap, result.title);
     const selectedItem = document.createElement("section");

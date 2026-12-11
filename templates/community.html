@@ -38,7 +38,7 @@
         <div class="community-grid">
           {% for post in posts %}
             <article class="community-card">
-              <img src="{{ url_for('uploaded_file', filename=post.filename) }}" alt="{{ post.title }}">
+              <img src="{{ url_for('uploaded_file', filename=post.filename) }}" alt="{{ post.title }}" loading="lazy" decoding="async">
               <div class="community-card-copy">
                 <p class="idea-category">{{ post.category }}</p>
                 <h2>{{ post.title }}</h2>

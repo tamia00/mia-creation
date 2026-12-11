@@ -31,9 +31,9 @@
           <div class="board-thumbnails">
             {% for idea in board_ideas[board.id] %}
               {% if idea.image_url is defined %}
-                <img src="{{ idea.image_url }}" alt="{{ idea.alt }}" loading="lazy">
+                <img src="{{ idea.image_url }}" alt="{{ idea.alt }}" loading="lazy" decoding="async">
               {% else %}
-                <img src="https://images.unsplash.com/{{ idea.image }}?auto=format&fit=crop&w=300&q=80" alt="{{ idea.alt }}" loading="lazy">
+                <img src="https://images.unsplash.com/{{ idea.image }}?auto=format&fit=crop&w=300&q=80" alt="{{ idea.alt }}" loading="lazy" decoding="async">
               {% endif %}
             {% endfor %}
           </div>
