@@ -171,6 +171,14 @@ class MyVibETestCase(unittest.TestCase):
             )
             self.assertIn("search?q=", fashion_nova["url"])
 
+        for idea in server.INSPIRATIONS:
+            with self.subTest(idea=idea["id"]):
+                shopping_info = server.get_shopping_info(idea)
+                self.assertGreater(len(shopping_info["hotspots"]), 0)
+                self.assertTrue(
+                    all(item["query"].strip() for item in shopping_info["hotspots"])
+                )
+
         response = self.client.get("/api/inspiration/not-real/shopping")
         self.assertEqual(response.status_code, 404)
 
@@ -182,6 +190,14 @@ class MyVibETestCase(unittest.TestCase):
             link["name"] for link in room_response.json["shopping_links"]
         }
         self.assertEqual(room_retailers, {"Amazon", "Wayfair"})
+        room_items = {
+            hotspot["name"]: hotspot["query"]
+            for hotspot in room_response.json["hotspots"]
+        }
+        self.assertIn("Blush pink duvet cover", room_items)
+        self.assertIn("blush pink", room_items["Blush pink duvet cover"])
+        self.assertIn("Blush upholstered headboard", room_items)
+        self.assertIn("blush pink", room_items["Blush upholstered headboard"])
 
     def test_affiliate_tracking_is_applied_only_when_configured(self):
         original_environment = {
