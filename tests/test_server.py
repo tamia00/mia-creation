@@ -44,7 +44,15 @@ class MyVibETestCase(unittest.TestCase):
         self.temp_folder.cleanup()
 
     def test_main_pages_and_search_load(self):
-        for path in ("/", "/outfits", "/decor", "/favorites", "/profile", "/ai"):
+        for path in (
+            "/",
+            "/outfits",
+            "/beauty",
+            "/decor",
+            "/favorites",
+            "/profile",
+            "/ai",
+        ):
             with self.subTest(path=path):
                 response = self.client.get(path)
                 self.assertEqual(response.status_code, 200)
@@ -57,11 +65,29 @@ class MyVibETestCase(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"Neon midnight hideaway", response.data)
 
+        response = self.client.get("/beauty?category=Wispy%20lash%20looks")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"Wispy cat-eye moment", response.data)
+        self.assertNotIn(b"Natural lash glow", response.data)
+
         outfits_page = self.client.get("/outfits")
         self.assertIn(b'data-inspiration-id="everyday-denim"', outfits_page.data)
         homepage = self.client.get("/")
         self.assertIn(b"Bedrooms with a little extra magic", homepage.data)
         self.assertIn(b"stone-and-brass", homepage.data)
+        self.assertIn(b"Lash &amp; makeup inspiration", homepage.data)
+        self.assertIn(b"natural-lash-glow", homepage.data)
+
+    def test_lash_inspiration_has_relevant_shopping_hotspots(self):
+        response = self.client.get(
+            "/api/inspiration/wispy-cat-eye/shopping"
+        )
+        self.assertEqual(response.status_code, 200)
+        retailers = {link["name"] for link in response.json["shopping_links"]}
+        self.assertEqual(retailers, {"Amazon", "Ulta Beauty"})
+        self.assertTrue(
+            any("cat eye" in hotspot["query"] for hotspot in response.json["hotspots"])
+        )
 
     def test_user_outfit_photos_show_on_home_and_outfit_gallery(self):
         user_photos = [

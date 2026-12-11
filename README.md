@@ -49,6 +49,8 @@ provided by its dashboard:
   the retailer or its affiliate network. Templates may use `{query}` for the
   URL-encoded search text or `{destination}` for the fully encoded retailer
   search URL.
+- Set `ULTA_AFFILIATE_URL_TEMPLATE` to an approved Ulta Beauty tracking
+  template if you later enable tracked links for beauty inspiration.
 
 Set these variables in the hosting provider's environment configuration; do
 not commit account credentials or tracking secrets. Unconfigured links remain

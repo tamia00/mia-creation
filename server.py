@@ -273,6 +273,57 @@ INSPIRATIONS = [
             "Cozy ambient glow",
         ],
     },
+    {
+        "id": "natural-lash-glow",
+        "title": "Natural lash glow",
+        "category": "Soft natural lashes",
+        "kind": "beauty",
+        "description": "A fresh portrait moodboard for soft brown liner, separated wispy lashes, peachy shimmer, and a hydrated rosy lip.",
+        "image_url": "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=800&q=78",
+        "alt": "Beauty portrait with soft, natural makeup and a clean neutral look",
+        "color": "cream",
+        "details": [
+            "Separated natural-looking lashes",
+            "Soft brown tightline",
+            "Peach shimmer on the lids",
+            "Fresh rosy lip gloss",
+            "Light dewy complexion",
+        ],
+    },
+    {
+        "id": "wispy-cat-eye",
+        "title": "Wispy cat-eye moment",
+        "category": "Wispy lash looks",
+        "kind": "beauty",
+        "description": "A cool-toned editorial look to inspire lifted outer-corner lashes, a fine liner flick, and a touch of blue-violet light.",
+        "image_url": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=78",
+        "alt": "Close beauty portrait in cool blue-violet studio lighting",
+        "color": "lavender",
+        "details": [
+            "Wispy outer-corner lash shape",
+            "Fine lifted eyeliner flick",
+            "Soft taupe shadow",
+            "Blue-violet accent lighting",
+            "Glossy neutral lip",
+        ],
+    },
+    {
+        "id": "soft-glam-lashes",
+        "title": "Soft glam lashes",
+        "category": "Soft glam lashes",
+        "kind": "beauty",
+        "description": "A polished beauty portrait for fluffy lashes, warm rose shadow, softly defined brows, and a rosy satin finish.",
+        "image_url": "https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?auto=format&fit=crop&w=800&q=78",
+        "alt": "Portrait with polished soft-glam makeup and warm rosy tones",
+        "color": "pink",
+        "details": [
+            "Fluffy, softly fanned lashes",
+            "Warm rose and champagne shadow",
+            "Softly defined brows",
+            "Subtle cheek highlight",
+            "Rosy satin lip",
+        ],
+    },
 ]
 
 PINBOARD_INSPIRATIONS = [
@@ -396,6 +447,9 @@ def home():
         for idea in INSPIRATIONS
         if idea["kind"] == "outfit" and "image_url" in idea
     ]
+    beauty_board = [
+        idea for idea in INSPIRATIONS if idea["kind"] == "beauty"
+    ]
     room_board = [
         idea
         for idea in INSPIRATIONS
@@ -406,6 +460,7 @@ def home():
         featured=featured,
         outfit_board=outfit_board,
         room_board=room_board,
+        beauty_board=beauty_board,
         saved_ids=data["saved"],
     )
 
@@ -428,6 +483,17 @@ def decor():
         "Room decor",
         "Dream up a room that feels like your own happy place.",
         kind="decor",
+        category=request.args.get("category"),
+    )
+
+
+@app.route("/beauty")
+def beauty():
+    """Show makeup and lash inspiration."""
+    return render_gallery(
+        "Lash & makeup inspiration",
+        "Explore lash shapes and makeup moods, then save the looks you love.",
+        kind="beauty",
         category=request.args.get("category"),
     )
 
@@ -791,6 +857,23 @@ CURATED_HOTSPOTS = {
         {"name": "Warm string lights", "x": 42, "y": 18, "query": "warm white bedroom fairy string lights"},
         {"name": "Textured green cushions", "x": 63, "y": 58, "query": "sage green textured decorative bed pillows"},
     ],
+    "natural-lash-glow": [
+        {"name": "Natural wispy lash clusters", "x": 50, "y": 34, "query": "natural short wispy individual lash clusters"},
+        {"name": "Soft brown eyeliner", "x": 50, "y": 34, "query": "soft brown pencil eyeliner for natural makeup"},
+        {"name": "Peach shimmer eyeshadow", "x": 50, "y": 29, "query": "peach champagne shimmer eyeshadow single"},
+        {"name": "Rosy lip gloss", "x": 50, "y": 60, "query": "sheer rosy pink lip gloss"},
+    ],
+    "wispy-cat-eye": [
+        {"name": "Wispy cat-eye lashes", "x": 50, "y": 34, "query": "wispy cat eye false lash clusters outer corner"},
+        {"name": "Fine-tip eyeliner", "x": 50, "y": 34, "query": "black fine tip liquid eyeliner pen"},
+        {"name": "Taupe eyeshadow palette", "x": 50, "y": 29, "query": "cool taupe neutral eyeshadow palette"},
+    ],
+    "soft-glam-lashes": [
+        {"name": "Fluffy soft-glam lashes", "x": 50, "y": 40, "query": "soft glam fluffy lightweight false eyelashes"},
+        {"name": "Rose champagne eyeshadow", "x": 50, "y": 35, "query": "rose champagne shimmer eyeshadow palette"},
+        {"name": "Brow defining pencil", "x": 50, "y": 30, "query": "natural brown eyebrow pencil"},
+        {"name": "Rosy satin lipstick", "x": 50, "y": 68, "query": "rosy pink satin lipstick"},
+    ],
     "dark-bedroom-pin": [
         {"name": "Dark upholstered headboard", "x": 52, "y": 34, "query": "charcoal dark tufted upholstered bed headboard"},
         {"name": "Dark bedding", "x": 52, "y": 67, "query": "charcoal black comforter duvet cover bedding set"},
@@ -841,6 +924,10 @@ def build_shopping_links(query, kind, exclude_terms=()):
         name = "Fashion Nova"
         destination = f"https://www.fashionnova.com/search?q={encoded}"
         template = os.environ.get("FASHION_NOVA_AFFILIATE_URL_TEMPLATE", "").strip()
+    elif kind == "beauty":
+        name = "Ulta Beauty"
+        destination = f"https://www.ulta.com/search?search={encoded}"
+        template = os.environ.get("ULTA_AFFILIATE_URL_TEMPLATE", "").strip()
     else:
         name = "Wayfair"
         destination = f"https://www.wayfair.com/keyword.php?keyword={encoded}"

@@ -22,6 +22,7 @@
       <nav class="main-nav" aria-label="Main navigation">
         <a class="{{ 'active' if request.endpoint == 'home' else '' }}" href="{{ url_for('home') }}">Home</a>
         <a class="{{ 'active' if request.endpoint == 'outfits' else '' }}" href="{{ url_for('outfits') }}">Outfits</a>
+        <a class="{{ 'active' if request.endpoint == 'beauty' else '' }}" href="{{ url_for('beauty') }}">Beauty</a>
         <a class="{{ 'active' if request.endpoint == 'decor' else '' }}" href="{{ url_for('decor') }}">Room Decor</a>
         <a class="{{ 'active' if request.endpoint == 'favorites' else '' }}" href="{{ url_for('favorites') }}">♡ Favorites</a>
         <a class="{{ 'active' if request.endpoint == 'boards' else '' }}" href="{{ url_for('boards') }}">Boards</a>

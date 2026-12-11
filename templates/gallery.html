@@ -7,11 +7,13 @@
     <p>{{ description }}</p>
   </section>
 
-  {% if request.endpoint in ["outfits", "decor"] %}
+  {% if request.endpoint in ["outfits", "decor", "beauty"] %}
     {% if request.endpoint == "outfits" %}
       {% set categories = ["Casual outfits", "Everyday style", "Dressy outfits", "Trendy outfits"] %}
-    {% else %}
+    {% elif request.endpoint == "decor" %}
       {% set categories = ["Pink bedroom ideas", "Minimalist rooms", "Cozy bedroom ideas", "Modern room designs", "Neutral bedrooms", "Moody bedrooms", "Blue & violet bedrooms", "Botanical green bedrooms"] %}
+    {% else %}
+      {% set categories = ["Soft natural lashes", "Wispy lash looks", "Soft glam lashes"] %}
     {% endif %}
     <nav class="filter-list" aria-label="Filter by category">
       <a class="filter-chip {{ 'selected' if not category else '' }}" href="{{ url_for(request.endpoint) }}">All ideas</a>
