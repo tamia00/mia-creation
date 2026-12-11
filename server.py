@@ -603,6 +603,48 @@ def build_shopping_links(query):
     ]
 
 
+def get_shopping_info(idea):
+    """Return general and item-level shopping searches for an inspiration."""
+    hotspot_data = CURATED_HOTSPOTS.get(idea["id"], [])
+    if not hotspot_data:
+        if idea["kind"] == "outfit":
+            hotspot_data = [
+                {"name": "Similar top or shirt", "x": 50, "y": 38, "query": f"{idea['title']} women's top shirt"},
+                {"name": "Similar bottoms", "x": 52, "y": 68, "query": f"{idea['title']} women's pants trousers jeans"},
+                {"name": "Similar shoes", "x": 58, "y": 88, "query": f"{idea['title']} women's shoes sneakers"},
+            ]
+        else:
+            hotspot_data = [
+                {"name": "Similar furniture", "x": 52, "y": 58, "query": f"{idea['title']} bedroom furniture"},
+                {"name": "Similar decor", "x": 28, "y": 42, "query": f"{idea['title']} bedroom decor"},
+                {"name": "Similar lighting", "x": 76, "y": 34, "query": f"{idea['title']} bedroom lighting"},
+            ]
+
+    return {
+        "title": idea["title"],
+        "shopping_links": build_shopping_links(idea["title"]),
+        "hotspots": [
+            {
+                **hotspot,
+                "shopping_links": build_shopping_links(hotspot["query"]),
+            }
+            for hotspot in hotspot_data
+        ],
+    }
+
+
+@app.get("/api/inspiration/<idea_id>/shopping")
+def inspiration_shopping(idea_id):
+    """Return Amazon and Wayfair search links for an inspiration card."""
+    idea = next(
+        (item for item in INSPIRATIONS if item["id"] == idea_id),
+        None,
+    )
+    if idea is None:
+        return jsonify(error="That inspiration could not be found."), 404
+    return jsonify(get_shopping_info(idea))
+
+
 def get_chat_images(message, limit=4):
     """Find related curated or community photos for the chat request."""
     question = message.casefold()

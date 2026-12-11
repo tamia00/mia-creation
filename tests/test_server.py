@@ -51,6 +51,9 @@ class MyVibETestCase(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"Pink daydream", response.data)
 
+        outfits_page = self.client.get("/outfits")
+        self.assertIn(b'data-inspiration-id="everyday-denim"', outfits_page.data)
+
     def test_user_outfit_photos_show_on_home_and_outfit_gallery(self):
         user_photos = [
             idea for idea in server.INSPIRATIONS if "image_url" in idea
@@ -139,6 +142,19 @@ class MyVibETestCase(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertGreater(len(response.json["images"]), 0)
+
+    def test_inspiration_card_shopping_endpoint_returns_items(self):
+        response = self.client.get("/api/inspiration/everyday-denim/shopping")
+        self.assertEqual(response.status_code, 200)
+        result = response.json
+        self.assertEqual(result["title"], "The everyday edit")
+        self.assertGreater(len(result["shopping_links"]), 0)
+        self.assertGreater(len(result["hotspots"]), 0)
+        for hotspot in result["hotspots"]:
+            self.assertGreater(len(hotspot["shopping_links"]), 0)
+
+        response = self.client.get("/api/inspiration/not-real/shopping")
+        self.assertEqual(response.status_code, 404)
 
     def test_profile_can_be_saved_and_validated(self):
         response = self.client.post(

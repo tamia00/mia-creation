@@ -1,5 +1,11 @@
 <article class="idea-card">
-  <a class="idea-image-wrap" href="{{ url_for('outfits') if idea.kind == 'outfit' else url_for('decor') }}">
+  <button
+    class="idea-image-wrap"
+    type="button"
+    data-inspiration-id="{{ idea.id }}"
+    data-inspiration-title="{{ idea.title }}"
+    aria-label="Shop similar ideas for {{ idea.title }}"
+  >
     <img
       class="idea-image"
       {% if idea.image_url is defined %}
@@ -11,7 +17,7 @@
       loading="lazy"
     >
     <span class="image-sparkle" aria-hidden="true">✦</span>
-  </a>
+  </button>
   <div class="idea-details">
     <div>
       <p class="idea-category">{{ idea.category }}</p>
