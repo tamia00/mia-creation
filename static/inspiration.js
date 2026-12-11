@@ -27,6 +27,33 @@ function showItemMatches(container, item) {
   container.replaceChildren(heading, links);
 }
 
+function enableHotspotToggle(image, container, title) {
+  image.tabIndex = 0;
+  image.setAttribute("role", "button");
+  image.setAttribute("aria-expanded", "false");
+  image.setAttribute("aria-label", `Show item hotspots on ${title}`);
+
+  const toggle = () => {
+    const visible = container.classList.toggle("hotspots-visible");
+    image.setAttribute("aria-expanded", String(visible));
+    image.setAttribute(
+      "aria-label",
+      `${visible ? "Hide" : "Show"} item hotspots on ${title}`,
+    );
+    container.querySelectorAll(".inspiration-preview-hotspot").forEach((marker) => {
+      marker.setAttribute("aria-hidden", String(!visible));
+      marker.tabIndex = visible ? 0 : -1;
+    });
+  };
+  image.addEventListener("click", toggle);
+  image.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      toggle();
+    }
+  });
+}
+
 inspirationModal.addEventListener("click", (event) => {
   if (event.target === inspirationModal) {
     closeInspirationModal();
@@ -74,11 +101,12 @@ async function openInspirationShopping(button) {
     preview.src = result.image_url;
     preview.alt = result.image_alt;
     previewWrap.append(preview);
+    enableHotspotToggle(preview, previewWrap, result.title);
     const selectedItem = document.createElement("section");
     selectedItem.className = "inspiration-selected-item";
     selectedItem.setAttribute("aria-live", "polite");
     const itemHint = document.createElement("p");
-    itemHint.textContent = "Select an item below or tap a + on the image to find similar products.";
+    itemHint.textContent = "Click the image to show item hotspots, or select an item below.";
     selectedItem.append(itemHint);
 
     result.hotspots.forEach((hotspot) => {
@@ -90,6 +118,8 @@ async function openInspirationShopping(button) {
       marker.textContent = "+";
       marker.title = `Find similar: ${hotspot.name}`;
       marker.setAttribute("aria-label", `Find similar products for ${hotspot.name}`);
+      marker.setAttribute("aria-hidden", "true");
+      marker.tabIndex = -1;
       marker.addEventListener("click", () => showItemMatches(selectedItem, hotspot));
       previewWrap.append(marker);
     });

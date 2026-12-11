@@ -515,6 +515,20 @@ h1, h2, h3 { font-family: var(--serif); }
   font-size: 1rem;
   font-weight: 700;
   line-height: 1;
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity 140ms ease;
+}
+.chat-photo-wrap.hotspots-visible .chat-hotspot {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+}
+.chat-photo-wrap img[role="button"] { cursor: pointer; }
+.chat-photo-wrap img[role="button"]:focus-visible {
+  outline: 3px solid var(--pink-dark);
+  outline-offset: -3px;
 }
 .chat-hotspot:hover,
 .chat-hotspot:focus-visible {
@@ -617,6 +631,20 @@ h1, h2, h3 { font-family: var(--serif); }
   font-size: 1.1rem;
   font-weight: 700;
   line-height: 1;
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity 140ms ease;
+}
+.inspiration-preview-wrap.hotspots-visible .inspiration-preview-hotspot {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+}
+.inspiration-preview[role="button"] { cursor: pointer; }
+.inspiration-preview[role="button"]:focus-visible {
+  outline: 3px solid var(--pink-dark);
+  outline-offset: -3px;
 }
 .inspiration-preview-hotspot:hover,
 .inspiration-preview-hotspot:focus-visible { background: var(--plum); }

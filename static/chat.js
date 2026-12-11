@@ -43,9 +43,33 @@ function addImageResults(images) {
     const photoWrap = document.createElement("div");
     photoWrap.className = "chat-photo-wrap";
     const photo = document.createElement("img");
+    const hotspotButtons = [];
     photo.src = image.url;
     photo.alt = image.alt;
     photo.loading = "lazy";
+    photo.tabIndex = 0;
+    photo.setAttribute("role", "button");
+    photo.setAttribute("aria-expanded", "false");
+    photo.setAttribute("aria-label", `Show item hotspots on ${image.title}`);
+    const toggleHotspots = () => {
+      const visible = photoWrap.classList.toggle("hotspots-visible");
+      photo.setAttribute("aria-expanded", String(visible));
+      photo.setAttribute(
+        "aria-label",
+        `${visible ? "Hide" : "Show"} item hotspots on ${image.title}`,
+      );
+      hotspotButtons.forEach((hotspotButton) => {
+        hotspotButton.setAttribute("aria-hidden", String(!visible));
+        hotspotButton.tabIndex = visible ? 0 : -1;
+      });
+    };
+    photo.addEventListener("click", toggleHotspots);
+    photo.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        toggleHotspots();
+      }
+    });
     photoWrap.append(photo);
 
     (image.hotspots || []).forEach((hotspot) => {
@@ -55,11 +79,14 @@ function addImageResults(images) {
       button.style.left = `${hotspot.x}%`;
       button.style.top = `${hotspot.y}%`;
       button.setAttribute("aria-label", `Shop similar ${hotspot.name}`);
+      button.setAttribute("aria-hidden", "true");
+      button.tabIndex = -1;
       button.title = `Shop similar: ${hotspot.name}`;
       button.textContent = "+";
       button.addEventListener("click", () => {
         showShoppingLinks(photoWrap, hotspot.name, hotspot.shopping_links);
       });
+      hotspotButtons.push(button);
       photoWrap.append(button);
     });
     figure.append(photoWrap);
