@@ -199,6 +199,25 @@ class MyVibETestCase(unittest.TestCase):
         self.assertIn("Blush upholstered headboard", room_items)
         self.assertIn("blush pink", room_items["Blush upholstered headboard"])
 
+    def test_living_room_hotspot_searches_for_sofa_not_slipcover(self):
+        response = self.client.get(
+            "/api/inspiration/living-room-pin/shopping"
+        )
+        self.assertEqual(response.status_code, 200)
+        sofa = next(
+            item
+            for item in response.json["hotspots"]
+            if "sofa" in item["name"].casefold()
+        )
+        query = sofa["query"].casefold()
+        self.assertIn("living room sofa", query)
+        self.assertIn("dark charcoal black", query)
+        self.assertNotIn("cover", query)
+        self.assertNotIn("bedroom", query)
+
+        homepage = self.client.get("/")
+        self.assertIn(b'data-inspiration-id="living-room-pin"', homepage.data)
+
     def test_affiliate_tracking_is_applied_only_when_configured(self):
         original_environment = {
             key: os.environ.get(key)

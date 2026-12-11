@@ -252,6 +252,19 @@ h1, h2, h3 { font-family: var(--serif); }
 .pin-card { display: inline-block; width: 100%; margin: 0 0 22px; overflow: hidden; break-inside: avoid; border: 1px solid #f0e5e7; border-radius: 18px; background: var(--white); box-shadow: 0 8px 25px rgba(89, 49, 73, 0.045); transition: transform 190ms ease, box-shadow 190ms ease; }
 .pin-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
 .pin-card img { width: 100%; height: auto; }
+.pin-image-trigger {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.pin-image-trigger img { display: block; }
+.pin-image-trigger:focus-visible {
+  outline: 3px solid var(--pink-dark);
+  outline-offset: -3px;
+}
 .pin-card-caption { padding: 15px 16px 17px; }
 .pin-card-caption .idea-category { margin-bottom: 4px; }
 .pin-card-caption h3 { margin: 0; font-size: 1.15rem; line-height: 1.3; }

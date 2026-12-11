@@ -203,6 +203,45 @@ INSPIRATIONS = [
     },
 ]
 
+PINBOARD_INSPIRATIONS = [
+    {
+        "id": "dark-bedroom-pin",
+        "title": "Lights down, cozy up",
+        "category": "Dark Bedroom Inspiration",
+        "kind": "decor",
+        "description": "Bedroom with dark bedding and colorful LED lighting.",
+        "image_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSwJt3Hdp-UEQ1l3FYtenYwj8Lp3k4SEGBeBolKcIRPuQ&s=10",
+        "alt": "Bedroom with a tufted bed, dark bedding, and colorful LED lighting",
+    },
+    {
+        "id": "cozy-bedroom-pin",
+        "title": "A soft, welcoming retreat",
+        "category": "Cozy Bedroom Inspiration",
+        "kind": "decor",
+        "description": "Warm bedroom with dark bedding, vanity, plants, and soft lights.",
+        "image_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSFaDEdCs83vD9hcZo344ReMAgOpyEBgtduB76tt4RhVg&s=10",
+        "alt": "Warm bedroom with dark bedding, a vanity, plants, and soft lights",
+    },
+    {
+        "id": "luxury-interior-pin",
+        "title": "Moody modern living",
+        "category": "Luxury Dark Interior",
+        "kind": "decor",
+        "description": "Modern dark living room with black seating and warm accent lighting.",
+        "image_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSo_byM4UfIPuostwESS5mWLDda8kYuDU8g0PKjbHCbiw&s=10",
+        "alt": "Modern dark living room with a black sofa and warm accent lighting",
+    },
+    {
+        "id": "living-room-pin",
+        "title": "Blush details, cozy feels",
+        "category": "Living Room Inspiration",
+        "kind": "decor",
+        "description": "Living room with a dark sofa, blush cushions, and warm decor.",
+        "image_url": "https://i.pinimg.com/736x/50/49/61/5049615887172002e93b8969f7c7cbae.jpg",
+        "alt": "Living room with a dark sofa, blush cushions, and warm decor",
+    },
+]
+
 
 def load_data():
     """Load saved favorites while keeping the existing project data intact."""
@@ -645,6 +684,26 @@ CURATED_HOTSPOTS = {
         {"name": "Natural woven headboard", "x": 52, "y": 36, "query": "natural rattan woven bed headboard"},
         {"name": "Natural decor accents", "x": 76, "y": 48, "query": "natural wood bedroom decor accessories"},
     ],
+    "dark-bedroom-pin": [
+        {"name": "Dark upholstered headboard", "x": 52, "y": 34, "query": "charcoal dark tufted upholstered bed headboard"},
+        {"name": "Dark bedding", "x": 52, "y": 67, "query": "charcoal black comforter duvet cover bedding set"},
+        {"name": "Colorful bedroom LED lights", "x": 20, "y": 20, "query": "multicolor LED strip lights for bedroom"},
+    ],
+    "cozy-bedroom-pin": [
+        {"name": "Dark bed comforter", "x": 52, "y": 67, "query": "dark charcoal black bed comforter duvet set"},
+        {"name": "Bedroom vanity table", "x": 78, "y": 55, "query": "dark wood bedroom vanity table with mirror"},
+        {"name": "Green indoor plant", "x": 18, "y": 43, "query": "small green indoor bedroom plant"},
+        {"name": "Warm string lights", "x": 42, "y": 18, "query": "warm white bedroom string lights"},
+    ],
+    "luxury-interior-pin": [
+        {"name": "Black living-room sofa", "x": 52, "y": 64, "query": "modern black upholstered living room sofa couch"},
+        {"name": "Warm accent lighting", "x": 77, "y": 34, "query": "warm amber living room accent wall lighting"},
+    ],
+    "living-room-pin": [
+        {"name": "Dark living-room sofa", "x": 50, "y": 64, "query": "dark charcoal black upholstered living room sofa couch"},
+        {"name": "Blush pink cushions", "x": 53, "y": 53, "query": "blush pink decorative throw pillows for sofa"},
+        {"name": "Warm living-room decor", "x": 77, "y": 40, "query": "warm neutral living room decor accents"},
+    ],
 }
 
 
@@ -736,7 +795,11 @@ def get_shopping_info(idea):
 def inspiration_shopping(idea_id):
     """Return Amazon and Wayfair search links for an inspiration card."""
     idea = next(
-        (item for item in INSPIRATIONS if item["id"] == idea_id),
+        (
+            item
+            for item in (*INSPIRATIONS, *PINBOARD_INSPIRATIONS)
+            if item["id"] == idea_id
+        ),
         None,
     )
     if idea is None:
