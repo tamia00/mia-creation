@@ -700,7 +700,13 @@ CURATED_HOTSPOTS = {
         {"name": "Warm accent lighting", "x": 77, "y": 34, "query": "warm amber living room accent wall lighting"},
     ],
     "living-room-pin": [
-        {"name": "Dark charcoal living-room sofa", "x": 68, "y": 59, "query": "dark charcoal black 3 seat living room sofa couch furniture"},
+        {
+            "name": "Dark charcoal living-room sofa",
+            "x": 68,
+            "y": 59,
+            "query": "dark charcoal black 3 seat living room sofa couch furniture",
+            "exclude_terms": ["sofa cover", "couch cover", "slipcover"],
+        },
         {"name": "Blush pink throw pillow", "x": 55, "y": 43, "query": "blush pink textured throw pillow for sofa"},
         {"name": "Dark wood coffee table", "x": 54, "y": 75, "query": "dark walnut rectangular living room coffee table"},
         {"name": "Blush floral wall art", "x": 43, "y": 19, "query": "blush pink floral framed wall art print"},
@@ -708,9 +714,12 @@ CURATED_HOTSPOTS = {
 }
 
 
-def build_shopping_links(query, kind):
+def build_shopping_links(query, kind, exclude_terms=()):
     """Build retailer searches and apply configured affiliate tracking."""
-    encoded = quote_plus(query)
+    search_query = query
+    for term in exclude_terms:
+        search_query += f' -"{term}"'
+    encoded = quote_plus(search_query)
     amazon_url = f"https://www.amazon.com/s?k={encoded}"
     amazon_tag = os.environ.get("AMAZON_ASSOCIATE_TAG", "").strip()
     if amazon_tag:
@@ -771,7 +780,9 @@ def get_shopping_info(idea):
             {
                 **hotspot,
                 "shopping_links": build_shopping_links(
-                    hotspot["query"], idea["kind"]
+                    hotspot["query"],
+                    idea["kind"],
+                    hotspot.get("exclude_terms", ()),
                 ),
             }
             for hotspot in hotspot_data

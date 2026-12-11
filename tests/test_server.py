@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from io import BytesIO
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 import server
 
@@ -217,6 +218,12 @@ class MyVibETestCase(unittest.TestCase):
         self.assertIn("dark charcoal black", query)
         self.assertNotIn("cover", query)
         self.assertNotIn("bedroom", query)
+        for link in sofa["shopping_links"]:
+            parameters = parse_qs(urlsplit(link["url"]).query)
+            search_terms = next(iter(parameters.values()))[0]
+            self.assertIn('-"sofa cover"', search_terms)
+            self.assertIn('-"couch cover"', search_terms)
+            self.assertIn('-"slipcover"', search_terms)
 
         homepage = self.client.get("/")
         self.assertIn(b'data-inspiration-id="living-room-pin"', homepage.data)
