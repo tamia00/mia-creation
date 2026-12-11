@@ -99,12 +99,32 @@ class MyVibETestCase(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertIn("bedroom", response.json["reply"])
+        self.assertEqual(response.json["images"], [])
 
         response = self.client.post("/api/chat", json={"message": " "})
         self.assertEqual(response.status_code, 400)
 
         response = self.client.post("/api/chat", json=["not", "an", "object"])
         self.assertEqual(response.status_code, 400)
+
+    def test_chat_picture_request_returns_related_images(self):
+        response = self.client.post(
+            "/api/chat",
+            json={"message": "Show me pink outfit pictures"},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertGreater(len(response.json["images"]), 0)
+        for image in response.json["images"]:
+            self.assertIn("title", image)
+            self.assertIn("alt", image)
+            self.assertIn("url", image)
+
+        response = self.client.post(
+            "/api/chat",
+            json={"message": "Show me bedroom photos"},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertGreater(len(response.json["images"]), 0)
 
     def test_profile_can_be_saved_and_validated(self):
         response = self.client.post(

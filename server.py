@@ -3,6 +3,7 @@
 import json
 import uuid
 from pathlib import Path
+from urllib.parse import quote_plus
 
 from flask import Flask, jsonify, redirect, render_template, request, send_from_directory, url_for
 from werkzeug.utils import secure_filename
@@ -558,6 +559,87 @@ def get_ai_response(message):
     )
 
 
+def get_chat_images(message, limit=4):
+    """Find related curated or community photos for the chat request."""
+    question = message.casefold()
+    wants_photos = any(
+        word in question
+        for word in ("pic", "photo", "picture", "image", "show", "look", "look at")
+    )
+    if not wants_photos:
+        return []
+
+    matches = []
+    asks_decor = any(word in question for word in ("bedroom", "room", "decor"))
+    asks_outfit = any(word in question for word in ("outfit", "wear", "clothes", "style"))
+
+    for idea in INSPIRATIONS:
+        if asks_decor and idea["kind"] != "decor":
+            continue
+        if asks_outfit and idea["kind"] != "outfit":
+            continue
+
+        searchable = " ".join(
+            [
+                idea["title"],
+                idea["category"],
+                idea["description"],
+                idea["alt"],
+            ]
+        ).casefold()
+        search_words = [
+            word
+            for word in question.replace(",", " ").replace("/", " ").split()
+            if len(word) > 3
+            and word not in {
+                "show",
+                "picture",
+                "pictures",
+                "photo",
+                "photos",
+                "image",
+                "images",
+                "some",
+                "with",
+                "what",
+            }
+        ]
+        if not search_words or any(word in searchable for word in search_words):
+            if "image_url" in idea:
+                image_url = idea["image_url"]
+            else:
+                image_url = (
+                    f"https://images.unsplash.com/{idea['image']}"
+                    "?auto=format&fit=crop&w=900&q=85"
+                )
+            matches.append(
+                {
+                    "title": idea["title"],
+                    "alt": idea["alt"],
+                    "url": image_url,
+                }
+            )
+        if len(matches) >= limit:
+            break
+
+    if len(matches) < limit:
+        category = "Room" if asks_decor else "Outfit" if asks_outfit else None
+        for post in data["posts"]:
+            if category and post["category"] != category:
+                continue
+            matches.append(
+                {
+                    "title": post["title"],
+                    "alt": post["title"],
+                    "url": url_for("uploaded_file", filename=post["filename"]),
+                }
+            )
+            if len(matches) >= limit:
+                break
+
+    return matches
+
+
 @app.post("/api/chat")
 def chat():
     """Reply to a chat message with a free, preset Python response."""
@@ -569,7 +651,10 @@ def chat():
         return jsonify(error="Type a message first and I’ll help you brainstorm!"), 400
     if len(message) > 500:
         return jsonify(error="Please keep your message under 500 characters."), 400
-    return jsonify(reply=get_ai_response(message))
+    return jsonify(
+        reply=get_ai_response(message),
+        images=get_chat_images(message),
+    )
 
 
 if __name__ == "__main__":
