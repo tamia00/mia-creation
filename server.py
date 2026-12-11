@@ -559,6 +559,50 @@ def get_ai_response(message):
     )
 
 
+CURATED_HOTSPOTS = {
+    "everyday-denim": [
+        {"name": "Relaxed denim jeans", "x": 55, "y": 68, "query": "women relaxed straight jeans"},
+        {"name": "Soft neutral knit", "x": 48, "y": 38, "query": "women soft neutral knit sweater"},
+        {"name": "White sneakers", "x": 58, "y": 88, "query": "women white casual sneakers"},
+    ],
+    "soft-romance": [
+        {"name": "Floaty dress", "x": 52, "y": 52, "query": "women soft floaty dress"},
+        {"name": "Delicate accessories", "x": 72, "y": 28, "query": "delicate women jewelry"},
+    ],
+    "weekend-cool": [
+        {"name": "Casual jacket", "x": 38, "y": 42, "query": "women casual everyday jacket"},
+        {"name": "Comfortable denim", "x": 58, "y": 62, "query": "women comfortable blue jeans"},
+    ],
+    "pink-daydream": [
+        {"name": "Blush bedding", "x": 52, "y": 58, "query": "pink blush bedding set"},
+        {"name": "Bedside lamp", "x": 20, "y": 45, "query": "warm bedside table lamp"},
+    ],
+    "calm-corner": [
+        {"name": "Neutral bedding", "x": 52, "y": 60, "query": "cream neutral bedding"},
+        {"name": "Minimal nightstand", "x": 20, "y": 55, "query": "minimal wood nightstand"},
+    ],
+    "cozy-evening": [
+        {"name": "Cozy blanket", "x": 55, "y": 68, "query": "cozy layered throw blanket"},
+        {"name": "Warm table lamp", "x": 24, "y": 42, "query": "warm cozy table lamp"},
+    ],
+}
+
+
+def build_shopping_links(query):
+    """Build retailer search links; availability must be checked at the retailer."""
+    encoded = quote_plus(query)
+    return [
+        {
+            "name": "Amazon",
+            "url": f"https://www.amazon.com/s?k={encoded}",
+        },
+        {
+            "name": "Wayfair",
+            "url": f"https://www.wayfair.com/keyword.php?keyword={encoded}",
+        },
+    ]
+
+
 def get_chat_images(message, limit=4):
     """Find related curated or community photos for the chat request."""
     question = message.casefold()
@@ -617,6 +661,15 @@ def get_chat_images(message, limit=4):
                     "title": idea["title"],
                     "alt": idea["alt"],
                     "url": image_url,
+                    "shopping_query": idea["title"],
+                    "shopping_links": build_shopping_links(idea["title"]),
+                    "hotspots": [
+                        {
+                            **hotspot,
+                            "shopping_links": build_shopping_links(hotspot["query"]),
+                        }
+                        for hotspot in CURATED_HOTSPOTS.get(idea["id"], [])
+                    ],
                 }
             )
         if len(matches) >= limit:
@@ -632,6 +685,11 @@ def get_chat_images(message, limit=4):
                     "title": post["title"],
                     "alt": post["title"],
                     "url": url_for("uploaded_file", filename=post["filename"]),
+                    "shopping_query": f"{post['category']} {post['title']}",
+                    "shopping_links": build_shopping_links(
+                        f"{post['category']} {post['title']}"
+                    ),
+                    "hotspots": [],
                 }
             )
             if len(matches) >= limit:
