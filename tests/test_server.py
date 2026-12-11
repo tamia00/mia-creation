@@ -174,6 +174,7 @@ class MyVibETestCase(unittest.TestCase):
             f"/uploads/{post['filename']}"
         )
         self.assertEqual(response.status_code, 200)
+        response.close()
 
 
 if __name__ == "__main__":
