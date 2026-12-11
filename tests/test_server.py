@@ -15,7 +15,17 @@ class MyVibETestCase(unittest.TestCase):
         self.temp_folder = tempfile.TemporaryDirectory()
         server.DATA_FILE = Path(self.temp_folder.name) / "mia_data.json"
         server.data.clear()
-        server.data.update({"saved": []})
+        server.data.update(
+            {
+                "saved": [],
+                "profile": {
+                    "name": "",
+                    "style": "A little bit of everything",
+                    "favorite_colors": "",
+                    "note": "",
+                },
+            }
+        )
         self.client = server.app.test_client()
 
     def tearDown(self):
@@ -25,7 +35,7 @@ class MyVibETestCase(unittest.TestCase):
         self.temp_folder.cleanup()
 
     def test_main_pages_and_search_load(self):
-        for path in ("/", "/outfits", "/decor", "/favorites", "/ai"):
+        for path in ("/", "/outfits", "/decor", "/favorites", "/profile", "/ai"):
             with self.subTest(path=path):
                 response = self.client.get(path)
                 self.assertEqual(response.status_code, 200)
@@ -88,6 +98,36 @@ class MyVibETestCase(unittest.TestCase):
 
         response = self.client.post("/api/chat", json=["not", "an", "object"])
         self.assertEqual(response.status_code, 400)
+
+    def test_profile_can_be_saved_and_validated(self):
+        response = self.client.post(
+            "/profile",
+            data={
+                "name": "Mia",
+                "style": "Casual and comfy",
+                "favorite_colors": "pink and lavender",
+                "note": "I love soft layers.",
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(server.data["profile"]["name"], "Mia")
+        self.assertEqual(server.data["profile"]["style"], "Casual and comfy")
+
+        with server.DATA_FILE.open(encoding="utf-8") as file:
+            saved = json.load(file)
+        self.assertEqual(saved["profile"]["favorite_colors"], "pink and lavender")
+
+        response = self.client.post(
+            "/profile",
+            data={
+                "name": "Mia",
+                "style": "Not a real style",
+                "favorite_colors": "",
+                "note": "",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"Please choose one", response.data)
 
 
 if __name__ == "__main__":

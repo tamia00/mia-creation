@@ -205,6 +205,15 @@ def load_data():
         saved_data = {}
 
     saved_data.setdefault("saved", [])
+    saved_data.setdefault(
+        "profile",
+        {
+            "name": "",
+            "style": "A little bit of everything",
+            "favorite_colors": "",
+            "note": "",
+        },
+    )
     return saved_data
 
 
@@ -310,6 +319,51 @@ def favorites():
     ]
     return render_template(
         "favorites.html", ideas=saved_ideas, saved_ids=data["saved"]
+    )
+
+
+@app.route("/profile", methods=["GET", "POST"])
+def profile():
+    """Create and update a local MyVibE profile."""
+    styles = [
+        "A little bit of everything",
+        "Casual and comfy",
+        "Trendy and playful",
+        "Soft and dressy",
+        "Minimal and modern",
+        "Cozy and colorful",
+    ]
+    error = None
+
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        style = request.form.get("style", "").strip()
+        favorite_colors = request.form.get("favorite_colors", "").strip()
+        note = request.form.get("note", "").strip()
+
+        if len(name) > 40:
+            error = "Please keep your name under 40 characters."
+        elif len(favorite_colors) > 100:
+            error = "Please keep your favorite colors under 100 characters."
+        elif len(note) > 250:
+            error = "Please keep your style note under 250 characters."
+        elif style not in styles:
+            error = "Please choose one of the available styles."
+        else:
+            data["profile"] = {
+                "name": name,
+                "style": style,
+                "favorite_colors": favorite_colors,
+                "note": note,
+            }
+            save_data()
+            return redirect(url_for("profile"))
+
+    return render_template(
+        "profile.html",
+        profile=data["profile"],
+        styles=styles,
+        error=error,
     )
 
 

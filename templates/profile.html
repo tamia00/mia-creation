@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}My Profile | MyVibE{% endblock %}
+{% block content %}
+  <section class="page-intro">
+    <p class="eyebrow"><span aria-hidden="true">♡</span> Your local MyVibE profile</p>
+    <h1>Make it feel like you</h1>
+    <p>Save a few details to personalize your inspiration experience.</p>
+  </section>
+
+  <form class="profile-card" action="{{ url_for('profile') }}" method="post">
+    {% if error %}
+      <p class="profile-error" role="alert">{{ error }}</p>
+    {% endif %}
+    <div class="profile-grid">
+      <div class="profile-field">
+        <label for="profile-name">Name</label>
+        <input id="profile-name" name="name" maxlength="40" value="{{ profile.name }}" placeholder="Your name">
+      </div>
+      <div class="profile-field">
+        <label for="profile-style">Favorite style</label>
+        <select id="profile-style" name="style">
+          {% for style in styles %}
+            <option value="{{ style }}" {{ 'selected' if profile.style == style else '' }}>{{ style }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="profile-field profile-field-full">
+        <label for="profile-colors">Favorite colors</label>
+        <input id="profile-colors" name="favorite_colors" maxlength="100" value="{{ profile.favorite_colors }}" placeholder="Pink, lavender, blue...">
+      </div>
+      <div class="profile-field profile-field-full">
+        <label for="profile-note">A little about your vibe</label>
+        <textarea id="profile-note" name="note" maxlength="250" placeholder="What kinds of outfits or rooms do you love?">{{ profile.note }}</textarea>
+      </div>
+    </div>
+    <div class="profile-actions">
+      <button class="button button-plum" type="submit">Save my profile</button>
+    </div>
+  </form>
+{% endblock %}
