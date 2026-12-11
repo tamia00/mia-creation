@@ -151,6 +151,7 @@ class MyVibETestCase(unittest.TestCase):
     def test_inspiration_card_shopping_endpoint_returns_items(self):
         response = self.client.get("/api/inspiration/everyday-denim/shopping")
         self.assertEqual(response.status_code, 200)
+        self.assertIn("no-store", response.headers["Cache-Control"])
         result = response.json
         self.assertEqual(result["title"], "The everyday edit")
         self.assertIn("image_url", result)

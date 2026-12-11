@@ -40,7 +40,10 @@ async function openInspirationShopping(button) {
   document.body.classList.add("modal-open");
 
   try {
-    const response = await fetch(`/api/inspiration/${encodeURIComponent(ideaId)}/shopping`);
+    const response = await fetch(
+      `/api/inspiration/${encodeURIComponent(ideaId)}/shopping`,
+      { cache: "no-store" },
+    );
     const result = await response.json();
     if (!response.ok) {
       throw new Error(result.error || "Similar ideas could not be loaded.");

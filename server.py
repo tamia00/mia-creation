@@ -803,7 +803,9 @@ def inspiration_shopping(idea_id):
     )
     if idea is None:
         return jsonify(error="That inspiration could not be found."), 404
-    return jsonify(get_shopping_info(idea))
+    response = jsonify(get_shopping_info(idea))
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 def get_chat_images(message, limit=4):
