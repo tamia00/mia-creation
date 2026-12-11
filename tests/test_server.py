@@ -171,13 +171,16 @@ class MyVibETestCase(unittest.TestCase):
             )
             self.assertIn("search?q=", fashion_nova["url"])
 
-        for idea in server.INSPIRATIONS:
+        for idea in (*server.INSPIRATIONS, *server.PINBOARD_INSPIRATIONS):
             with self.subTest(idea=idea["id"]):
                 shopping_info = server.get_shopping_info(idea)
                 self.assertGreater(len(shopping_info["hotspots"]), 0)
-                self.assertTrue(
-                    all(item["query"].strip() for item in shopping_info["hotspots"])
-                )
+                for item in shopping_info["hotspots"]:
+                    self.assertTrue(item["query"].strip())
+                    self.assertGreaterEqual(item["x"], 0)
+                    self.assertLessEqual(item["x"], 100)
+                    self.assertGreaterEqual(item["y"], 0)
+                    self.assertLessEqual(item["y"], 100)
 
         response = self.client.get("/api/inspiration/not-real/shopping")
         self.assertEqual(response.status_code, 404)
