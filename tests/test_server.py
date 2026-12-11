@@ -148,13 +148,36 @@ class MyVibETestCase(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         result = response.json
         self.assertEqual(result["title"], "The everyday edit")
+        self.assertIn("image_url", result)
+        self.assertTrue(result["image_url"].startswith("https://"))
         self.assertGreater(len(result["shopping_links"]), 0)
         self.assertGreater(len(result["hotspots"]), 0)
+        retailers = {link["name"] for link in result["shopping_links"]}
+        self.assertEqual(retailers, {"Amazon", "Fashion Nova"})
         for hotspot in result["hotspots"]:
             self.assertGreater(len(hotspot["shopping_links"]), 0)
+            hotspot_retailers = {
+                link["name"] for link in hotspot["shopping_links"]
+            }
+            self.assertEqual(hotspot_retailers, {"Amazon", "Fashion Nova"})
+            fashion_nova = next(
+                link
+                for link in hotspot["shopping_links"]
+                if link["name"] == "Fashion Nova"
+            )
+            self.assertIn("search?q=", fashion_nova["url"])
 
         response = self.client.get("/api/inspiration/not-real/shopping")
         self.assertEqual(response.status_code, 404)
+
+        room_response = self.client.get(
+            "/api/inspiration/pink-daydream/shopping"
+        )
+        self.assertEqual(room_response.status_code, 200)
+        room_retailers = {
+            link["name"] for link in room_response.json["shopping_links"]
+        }
+        self.assertEqual(room_retailers, {"Amazon", "Wayfair"})
 
     def test_profile_can_be_saved_and_validated(self):
         response = self.client.post(

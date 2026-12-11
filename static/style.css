@@ -578,6 +578,20 @@ h1, h2, h3 { font-family: var(--serif); }
   gap: 16px;
 }
 .inspiration-modal-heading h2 { margin: 0; }
+.inspiration-preview {
+  display: block;
+  width: 100%;
+  max-height: 340px;
+  margin-top: 16px;
+  border-radius: 14px;
+  background: var(--blush);
+  object-fit: contain;
+}
+.inspiration-preview-caption {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
 .inspiration-modal-close {
   flex: 0 0 auto;
   width: 34px;

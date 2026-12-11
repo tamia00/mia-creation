@@ -48,6 +48,17 @@ async function openInspirationShopping(button) {
     heading.append(close);
     card.append(heading);
 
+    const preview = document.createElement("img");
+    preview.className = "inspiration-preview";
+    preview.src = result.image_url;
+    preview.alt = result.image_alt;
+    card.append(preview);
+
+    const previewCaption = document.createElement("p");
+    previewCaption.className = "inspiration-preview-caption";
+    previewCaption.textContent = "Reference outfit — keep this open while you browse similar items.";
+    card.append(previewCaption);
+
     const retailerRow = document.createElement("div");
     retailerRow.className = "inspiration-retailer-row";
     result.shopping_links.forEach((link) => {
@@ -88,7 +99,7 @@ async function openInspirationShopping(button) {
 
     const note = document.createElement("p");
     note.className = "inspiration-stock-note";
-    note.textContent = "Check Amazon or Wayfair for current price and availability.";
+    note.textContent = "Retailers show similar search results. Check each site for exact matches, current price, size, and availability.";
     card.append(note);
 
     inspirationModal.replaceChildren(card);

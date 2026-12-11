@@ -588,19 +588,30 @@ CURATED_HOTSPOTS = {
 }
 
 
-def build_shopping_links(query):
-    """Build retailer search links; availability must be checked at the retailer."""
+def build_shopping_links(query, kind):
+    """Build specific retailer searches; availability is checked at the retailer."""
     encoded = quote_plus(query)
-    return [
+    links = [
         {
             "name": "Amazon",
             "url": f"https://www.amazon.com/s?k={encoded}",
         },
-        {
-            "name": "Wayfair",
-            "url": f"https://www.wayfair.com/keyword.php?keyword={encoded}",
-        },
     ]
+    if kind == "outfit":
+        links.append(
+            {
+                "name": "Fashion Nova",
+                "url": f"https://www.fashionnova.com/search?q={encoded}",
+            }
+        )
+    else:
+        links.append(
+            {
+                "name": "Wayfair",
+                "url": f"https://www.wayfair.com/keyword.php?keyword={encoded}",
+            }
+        )
+    return links
 
 
 def get_shopping_info(idea):
@@ -622,11 +633,22 @@ def get_shopping_info(idea):
 
     return {
         "title": idea["title"],
-        "shopping_links": build_shopping_links(idea["title"]),
+        "image_url": (
+            idea["image_url"]
+            if "image_url" in idea
+            else f"https://images.unsplash.com/{idea['image']}?auto=format&fit=crop&w=1100&q=85"
+        ),
+        "image_alt": idea["alt"],
+        "kind": idea["kind"],
+        "shopping_links": build_shopping_links(
+            f"{idea['category']} {idea['title']}", idea["kind"]
+        ),
         "hotspots": [
             {
                 **hotspot,
-                "shopping_links": build_shopping_links(hotspot["query"]),
+                "shopping_links": build_shopping_links(
+                    hotspot["query"], idea["kind"]
+                ),
             }
             for hotspot in hotspot_data
         ],
@@ -704,11 +726,15 @@ def get_chat_images(message, limit=4):
                     "alt": idea["alt"],
                     "url": image_url,
                     "shopping_query": idea["title"],
-                    "shopping_links": build_shopping_links(idea["title"]),
+                    "shopping_links": build_shopping_links(
+                        f"{idea['category']} {idea['title']}", idea["kind"]
+                    ),
                     "hotspots": [
                         {
                             **hotspot,
-                            "shopping_links": build_shopping_links(hotspot["query"]),
+                            "shopping_links": build_shopping_links(
+                                hotspot["query"], idea["kind"]
+                            ),
                         }
                         for hotspot in CURATED_HOTSPOTS.get(idea["id"], [])
                     ],
@@ -729,7 +755,8 @@ def get_chat_images(message, limit=4):
                     "url": url_for("uploaded_file", filename=post["filename"]),
                     "shopping_query": f"{post['category']} {post['title']}",
                     "shopping_links": build_shopping_links(
-                        f"{post['category']} {post['title']}"
+                        f"{post['category']} {post['title']}",
+                        "outfit" if post["category"] == "Outfit" else "decor",
                     ),
                     "hotspots": [],
                 }
