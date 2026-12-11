@@ -725,6 +725,7 @@ def get_chat_images(message, limit=4):
                     "title": idea["title"],
                     "alt": idea["alt"],
                     "url": image_url,
+                    "kind": idea["kind"],
                     "shopping_query": idea["title"],
                     "shopping_links": build_shopping_links(
                         f"{idea['category']} {idea['title']}", idea["kind"]
@@ -753,6 +754,7 @@ def get_chat_images(message, limit=4):
                     "title": post["title"],
                     "alt": post["title"],
                     "url": url_for("uploaded_file", filename=post["filename"]),
+                    "kind": "outfit" if post["category"] == "Outfit" else "decor",
                     "shopping_query": f"{post['category']} {post['title']}",
                     "shopping_links": build_shopping_links(
                         f"{post['category']} {post['title']}",

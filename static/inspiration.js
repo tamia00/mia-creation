@@ -56,7 +56,9 @@ async function openInspirationShopping(button) {
 
     const previewCaption = document.createElement("p");
     previewCaption.className = "inspiration-preview-caption";
-    previewCaption.textContent = "Reference outfit — keep this open while you browse similar items.";
+    previewCaption.textContent = result.kind === "outfit"
+      ? "Reference outfit — keep this open while you browse matching clothing."
+      : "Reference room — keep this open while you browse matching decor.";
     card.append(previewCaption);
 
     const retailerRow = document.createElement("div");

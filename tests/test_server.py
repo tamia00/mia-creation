@@ -124,7 +124,10 @@ class MyVibETestCase(unittest.TestCase):
             self.assertIn("shopping_links", image)
             retailers = {link["name"] for link in image["shopping_links"]}
             self.assertIn("Amazon", retailers)
-            self.assertIn("Wayfair", retailers)
+            expected_retailer = (
+                "Fashion Nova" if image["kind"] == "outfit" else "Wayfair"
+            )
+            self.assertIn(expected_retailer, retailers)
             for link in image["shopping_links"]:
                 self.assertTrue(link["url"].startswith("https://"))
         hotspot_result = response.json["images"][0]
